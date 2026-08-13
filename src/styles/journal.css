@@ -118,6 +118,13 @@ html { background: #efe7d6; }
   text-decoration: none;
 }
 .book__nav a:hover { color: var(--ink); }
+.book__nav--post {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink-faint);
+}
 .book__title {
   font-family: var(--voice);
   font-weight: 500;

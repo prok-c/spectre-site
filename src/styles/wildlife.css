@@ -282,6 +282,13 @@ html { background: #14110d; }
   text-decoration: none;
 }
 .wild__post-nav a:hover { color: var(--field-fg); }
+.wild__post-nav--post {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--field-dim);
+}
 .wild__hero {
   margin: 28px 0 8px;
   background: var(--stock);
