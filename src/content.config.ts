@@ -39,6 +39,9 @@ const journal = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),  // wildlife, work, ai, reading...
     excerpt: z.string().optional(),
+    // optional voice note — filename of an mp3/m4a/wav dropped into
+    // public/journal-audio/, e.g. "my-entry.mp3"
+    audio: z.string().optional(),
   }),
 });
 

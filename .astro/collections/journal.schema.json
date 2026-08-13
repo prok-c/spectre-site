@@ -19,6 +19,9 @@
     "excerpt": {
       "type": "string"
     },
+    "audio": {
+      "type": "string"
+    },
     "$schema": {
       "type": "string"
     }

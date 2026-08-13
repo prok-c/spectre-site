@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import JournalLayout from '../../layouts/JournalLayout.astro';
+import CopyLinkButton from '../../components/CopyLinkButton.astro';
+import VoiceNote from '../../components/journal/VoiceNote.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('journal');
@@ -16,12 +18,17 @@ const stamp = d.date
 ---
 
 <JournalLayout title={`${d.title} — journal`} showTabs={false}>
-  <nav class="book__nav"><a href="/journal">← back to the book</a></nav>
+  <nav class="book__nav book__nav--post">
+    <a href="/journal">← back to the book</a>
+    <CopyLinkButton />
+  </nav>
 
   <article class="book__post">
     <div class="post__date">{stamp}</div>
     <h1 class="post__title">{d.title}</h1>
     {d.excerpt && <div class="post__tagline">{d.excerpt}</div>}
+
+    {d.audio && <VoiceNote src={`/journal-audio/${d.audio}`} />}
 
     <div class="post__body">
       <Content />
