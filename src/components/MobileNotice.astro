@@ -1,0 +1,96 @@
+---
+// A small dismissible heads-up shown only on phones/tablets, nudging
+// people toward the desktop version where the drag/tilt/tab interactions
+// actually happen. Dismissal is remembered for the session (not forever)
+// so it doesn't nag on every single visit, but does resurface later.
+---
+
+<div class="mobile-notice" id="mobile-notice" role="status">
+  <span class="mobile-notice__icon" aria-hidden="true">💻</span>
+  <span class="mobile-notice__text">
+    This site is a genuinely different (and better) experience on a laptop.
+  </span>
+  <button type="button" class="mobile-notice__close" id="mobile-notice-close" aria-label="Dismiss">
+    ×
+  </button>
+</div>
+
+<style>
+  .mobile-notice {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    .mobile-notice {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 999;
+      padding: 12px 14px;
+      background: rgba(28, 28, 30, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      animation: notice-in 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) 0.6s both;
+    }
+    .mobile-notice.is-dismissed { display: none; }
+  }
+
+  .mobile-notice__icon { font-size: 16px; flex-shrink: 0; }
+  .mobile-notice__text {
+    flex: 1;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: #d8d8d8;
+  }
+  .mobile-notice__close {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.08);
+    color: #b0b0b0;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .mobile-notice__close:active { background: rgba(255, 255, 255, 0.16); }
+
+  @keyframes notice-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-notice { animation: none; }
+  }
+</style>
+
+<script>
+  function initMobileNotice() {
+    const KEY = 'hide-desktop-notice';
+    const el = document.getElementById('mobile-notice');
+    const closeBtn = document.getElementById('mobile-notice-close');
+    if (!el || !closeBtn || closeBtn.dataset.bound) return;
+    closeBtn.dataset.bound = '1';
+
+    if (sessionStorage.getItem(KEY) === '1') {
+      el.classList.add('is-dismissed');
+    }
+
+    closeBtn.addEventListener('click', () => {
+      el.classList.add('is-dismissed');
+      sessionStorage.setItem(KEY, '1');
+    });
+  }
+
+  initMobileNotice();
+  document.addEventListener('astro:page-load', initMobileNotice);
+</script>

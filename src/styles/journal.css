@@ -1,0 +1,319 @@
+/* ============================================================
+   JOURNAL SPACE — commonplace book / marginalia.
+   Scoped under .book so nothing leaks to work/wildlife.
+   ============================================================ */
+
+html { background: #efe7d6; }
+
+.book {
+  --paper: #f6f1e4;
+  --paper-edge: #ece4d1;
+  --rule: #d9c9b0;         /* horizontal feint */
+  --margin-line: #d98a80;  /* red margin rule */
+  --ink: #2e2820;
+  --ink-soft: #4a4238;
+  --ink-faint: #8a7c68;
+  --stamp: #a8977c;
+
+  --voice: 'Newsreader', Georgia, serif;
+  --hand: 'Caveat', 'Bradley Hand', cursive;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  background: #efe7d6;
+  color: var(--ink);
+  font-family: var(--voice);
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* the page sheet, centered like an open notebook */
+.book__sheet {
+  max-width: 760px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--paper);
+  background-image:
+    repeating-linear-gradient(
+      var(--paper) 0px,
+      var(--paper) 31px,
+      var(--rule) 31px,
+      var(--rule) 32px
+    );
+  box-shadow: 0 0 40px rgba(60, 45, 20, 0.18);
+  position: relative;
+  padding: 0 0 100px;
+}
+/* red margin rule down the left */
+.book__sheet::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 54px;
+  width: 1px;
+  background: var(--margin-line);
+  opacity: 0.55;
+}
+
+.book__inner { padding: 36px 40px 0 78px; }
+
+/* ---- window titlebar (traffic lights) ---- */
+.book__titlebar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  background: var(--paper-edge);
+  border-bottom: 1px solid var(--rule);
+}
+.book__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #cbb89a;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: inline-block;
+}
+.book__dot--close,
+.book__dot--minimize {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.book__dot--close:hover,
+.book__dot--close:focus-visible {
+  background: #ff5f57;
+}
+.book__dot--minimize:hover,
+.book__dot--minimize:focus-visible {
+  background: #febc2e;
+}
+.book__titlebar-label {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+/* ---- minimize-to-index animation ---- */
+.book__sheet.is-minimizing {
+  animation: book-minimize 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+@keyframes book-minimize {
+  to {
+    transform: scale(0.02);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book__sheet.is-minimizing { animation: none; }
+}
+
+/* header */
+.book__nav a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  text-decoration: none;
+}
+.book__nav a:hover { color: var(--ink); }
+.book__title {
+  font-family: var(--voice);
+  font-weight: 500;
+  font-size: 32px;
+  margin: 16px 0 2px;
+  color: var(--ink);
+}
+.book__scribble {
+  font-family: var(--hand);
+  font-size: 22px;
+  color: var(--ink-faint);
+  transform: rotate(-2deg);
+  display: inline-block;
+  margin-left: 8px;
+}
+.book__month {
+  font-family: var(--hand);
+  font-size: 26px;
+  color: var(--ink-soft);
+  margin: 40px 0 14px;
+  transform: rotate(-1.2deg);
+}
+
+/* entry in the feed */
+.entry { margin-bottom: 40px; display: block; text-decoration: none; color: inherit; }
+.entry__title {
+  font-family: var(--voice);
+  font-size: 20px;
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+.entry:hover .entry__title { text-decoration: underline; text-decoration-color: var(--margin-line); }
+.entry__date {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  color: var(--stamp);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.entry__excerpt {
+  font-family: var(--voice);
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.entry__readon {
+  font-family: var(--hand);
+  font-size: 19px;
+  color: var(--ink-faint);
+}
+
+.book__more {
+  font-family: var(--voice);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-faint);
+  border-top: 1px solid var(--rule);
+  padding-top: 14px;
+  margin-top: 8px;
+}
+
+/* ---- sticky tab tags on the right edge ---- */
+.book__tabs {
+  position: absolute;
+  top: 120px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  align-items: flex-end;
+}
+.tab {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.5px;
+  padding: 6px 14px 6px 12px;
+  border-radius: 3px 0 0 3px;
+  text-decoration: none;
+  box-shadow: -1px 1px 3px rgba(60, 45, 20, 0.15);
+  transition: transform 0.14s ease;
+}
+.tab:hover { transform: translateX(-4px); }
+/* colors are assigned per-tag at render time (see JournalLayout) so any
+   tag vocabulary stays visually varied, not just a fixed known set. */
+/* every other tab nudged out, like real uneven tabs */
+.book__tabs .tab:nth-child(even) { margin-right: 0; }
+.book__tabs .tab:nth-child(odd)  { margin-right: 8px; }
+
+/* ---- individual post page ---- */
+.book__post .book__inner { padding-top: 40px; }
+.post__date {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+.post__title {
+  font-family: var(--voice);
+  font-weight: 500;
+  font-size: 30px;
+  color: var(--ink);
+  margin: 8px 0 6px;
+}
+.post__tagline {
+  font-family: var(--hand);
+  font-size: 20px;
+  color: var(--ink-faint);
+  transform: rotate(-1deg);
+  display: inline-block;
+  margin-bottom: 24px;
+}
+.post__body {
+  font-family: var(--voice);
+  font-size: 17px;
+  line-height: 2;
+  color: var(--ink-soft);
+}
+.post__body p { margin: 0 0 1.3em; }
+.post__body h2 {
+  font-family: var(--voice);
+  font-size: 20px;
+  color: var(--ink);
+  margin: 1.6em 0 0.5em;
+  font-weight: 500;
+}
+.post__body a { color: #a35a3a; }
+.post__body code {
+  font-family: var(--mono);
+  font-size: 14px;
+  background: rgba(60, 45, 20, 0.07);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+.post__body blockquote {
+  border-left: 2px solid var(--margin-line);
+  margin: 1.4em 0;
+  padding-left: 16px;
+  font-style: italic;
+  color: var(--ink-faint);
+}
+.post__tags {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-faint);
+  margin-top: 44px;
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+}
+.post__tags a { color: var(--ink-faint); text-decoration: none; margin-right: 12px; }
+.post__tags a:hover { color: var(--ink); }
+
+/* ---- tag filter page header ---- */
+.book__tag-head {
+  font-family: var(--hand);
+  font-size: 28px;
+  color: var(--ink-soft);
+  margin: 30px 0 20px;
+  transform: rotate(-1deg);
+}
+
+/* ---- page-turn view transition ---- */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(book-page) {
+    animation: page-out 0.5s cubic-bezier(0.4, 0.1, 0.2, 1) both;
+    transform-origin: left center;
+  }
+  ::view-transition-new(book-page) {
+    animation: page-in 0.5s cubic-bezier(0.4, 0.1, 0.2, 1) both;
+    transform-origin: left center;
+  }
+  @keyframes page-out {
+    from { transform: rotateY(0deg); opacity: 1; }
+    to   { transform: rotateY(-14deg); opacity: 0; }
+  }
+  @keyframes page-in {
+    from { transform: rotateY(16deg); opacity: 0; }
+    to   { transform: rotateY(0deg); opacity: 1; }
+  }
+}
+
+@media (max-width: 680px) {
+  .book__inner { padding: 44px 20px 0 56px; }
+  .book__sheet::before { left: 36px; }
+  /* tabs move to a horizontal strip under the header on mobile */
+  .book__tabs {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 20px 0 56px;
+    margin: 8px 0 24px;
+  }
+  .tab { border-radius: 3px; margin-right: 0 !important; }
+  .book__tabs .tab:hover { transform: none; }
+}

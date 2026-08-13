@@ -1,0 +1,29 @@
+---
+import { getCollection, render } from 'astro:content';
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import JavaClass from '../../components/work/JavaClass.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('work');
+  return projects.map((p) => ({ params: { slug: p.id }, props: { project: p } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const d = project.data;
+---
+
+<WorkLayout activeFile={`${d.title}.java`} title={`${d.title} — work`}>
+  <JavaClass
+    name={d.title}
+    summary={d.summary}
+    stack={d.stack}
+    role={d.role}
+    year={d.year}
+    link={d.link}
+  />
+
+  <div class="ide__prose" style="margin-top: 2.5rem;">
+    <Content />
+  </div>
+</WorkLayout>

@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+const openTabs = [
+  ...projects.slice(0, 2).map((p) => ({ file: `${p.data.title}.java`, kind: 'java' as const })),
+  { file: 'about.md', kind: 'md' as const },
+];
+---
+
+<div class="mini-ide" id="mini-ide" role="button" tabindex="0" aria-label="Open work — drag to move, click green dot to maximize">
+  <div class="mini-ide__titlebar" data-drag-handle>
+    <button type="button" class="mini-ide__dot mini-ide__dot--close" aria-label="Close" data-mini-close></button>
+    <span class="mini-ide__dot"></span>
+    <button type="button" class="mini-ide__dot mini-ide__dot--maximize" aria-label="Open work" data-mini-maximize data-href="/work"></button>
+    <span class="mini-ide__title">prashant-portfolio</span>
+  </div>
+
+  <div class="mini-ide__tabs">
+    {
+      openTabs.map((t, i) => (
+        <div class={`mini-ide__tab ${i === 0 ? 'mini-ide__tab--active' : ''}`}>
+          <span class={`mini-ide__tab-icon ${t.kind === 'md' ? 'mini-ide__tab-icon--md' : ''}`}>
+            {t.kind === 'java' ? '☕' : '▤'}
+          </span>
+          {t.file}
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mini-ide__body">
+    <aside class="mini-ide__sidebar">
+      <div class="mini-ide__node mini-ide__node--folder">▾ src</div>
+      {
+        projects.map((p, i) => (
+          <div class={`mini-ide__node mini-ide__node--indent ${i === 0 ? 'mini-ide__node--active' : ''}`}>
+            ☕ {p.data.title}
+          </div>
+        ))
+      }
+    </aside>
+    <main class="mini-ide__editor">
+      <div class="mini-ide__code">
+        <span class="k">public</span> <span class="k">class</span> <span class="cl">{projects[0]?.data.title ?? 'Main'}</span> {'{'}
+      </div>
+      <div class="mini-ide__code mini-ide__code--indent">
+        <span class="c">// {projects[0]?.data.summary ?? ''}</span>
+      </div>
+      <div class="mini-ide__code">{'}'}</div>
+    </main>
+  </div>
+
+  <div class="mini-ide__resize" data-resize-handle></div>
+</div>
+
+<style>
+  .mini-ide {
+    position: fixed;
+    top: 260px;
+    left: 58%;
+    width: 340px;
+    min-width: 180px;
+    min-height: 120px;
+    background: #2b2b2d;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+    font-size: 10.5px;
+    color: #a9b7c6;
+    z-index: 50;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .mini-ide.is-dragging {
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+  .mini-ide.is-resizing { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+  .mini-ide.is-maximizing {
+    transition: transform 0.45s cubic-bezier(0.2, 0, 0.2, 1), opacity 0.45s ease, top 0.45s cubic-bezier(0.2,0,0.2,1), left 0.45s cubic-bezier(0.2,0,0.2,1), width 0.45s cubic-bezier(0.2,0,0.2,1), height 0.45s cubic-bezier(0.2,0,0.2,1);
+  }
+  .mini-ide__resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+  .mini-ide__resize::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid #606366;
+    border-bottom: 2px solid #606366;
+  }
+
+  .mini-ide__titlebar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background: #3c3f41;
+    border-bottom: 1px solid #212325;
+    cursor: grab;
+  }
+  .mini-ide__titlebar:active { cursor: grabbing; }
+  .mini-ide__dot { width: 9px; height: 9px; border-radius: 50%; background: #5c5f61; border: 0; padding: 0; }
+  .mini-ide__dot--close, .mini-ide__dot--maximize { cursor: pointer; transition: background-color 0.15s ease; }
+  .mini-ide__dot--close:hover { background: #ff5f57; }
+  .mini-ide__dot--maximize:hover { background: #28c840; }
+  .mini-ide__title { margin-left: 6px; font-size: 10px; color: #a9b7c6; }
+
+  .mini-ide__tabs { display: flex; background: #3c3f41; padding: 0 6px; }
+  .mini-ide__tab {
+    display: flex; align-items: center; gap: 4px;
+    padding: 5px 8px; font-size: 9.5px; color: #787878;
+    white-space: nowrap; border-top: 2px solid transparent;
+  }
+  .mini-ide__tab--active { background: #2b2b2d; color: #a9b7c6; border-top-color: #ffc66d; }
+  .mini-ide__tab-icon { color: #f92672; }
+  .mini-ide__tab-icon--md { color: #6897bb; }
+
+  .mini-ide__body { display: flex; flex: 1; min-height: 0; }
+  .mini-ide__sidebar {
+    width: 96px; flex-shrink: 0; background: #3c3f41;
+    border-right: 1px solid #212325; padding: 6px 0; overflow: hidden;
+  }
+  .mini-ide__node {
+    padding: 3px 8px; font-size: 9px; color: #a9b7c6;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mini-ide__node--folder { color: #e8c37a; }
+  .mini-ide__node--indent { padding-left: 18px; }
+  .mini-ide__node--active { background: #2b2b2d; }
+
+  .mini-ide__editor { flex: 1; padding: 10px 12px; overflow: hidden; }
+  .mini-ide__code { font-size: 9.5px; line-height: 1.6; white-space: nowrap; }
+  .mini-ide__code--indent { padding-left: 14px; }
+  .k { color: #cc7832; }
+  .cl { color: #ffc66d; }
+  .c { color: #629755; }
+
+  @media (max-width: 768px) {
+    .mini-ide { display: none; }
+  }
+</style>
+
+<script>
+  import { initMiniWindow } from '../../scripts/miniWindow';
+  const init = () => initMiniWindow('mini-ide');
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

@@ -1,0 +1,337 @@
+/* ============================================================
+   WILDLIFE SPACE — photographs you hold, tilt, and flip.
+   Scoped under .wild so nothing leaks to work/journal.
+   ============================================================ */
+
+html { background: #14110d; }
+
+.wild {
+  --ink: #2a2620;
+  --ink-soft: #5a5248;
+  --stock: #faf7f0;        /* photo paper */
+  --stamp: #a89a80;        /* mono metadata */
+  --field-bg: #14110d;     /* dark ambient ground */
+  --field-fg: #cfc4b0;
+  --field-dim: #8a8070;
+  --tag-bg: #2a251d;
+  --tag-fg: #d8cbb2;
+  --vine-stroke: rgba(122, 148, 96, 0.3);
+  --vine-leaf: rgba(122, 148, 96, 0.38);
+
+  --voice: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  background-color: var(--field-bg);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,0.045) 1px, transparent 0),
+    radial-gradient(ellipse at top, rgba(255,255,255,0.035), transparent 60%);
+  background-size: 3px 3px, 100% 100%;
+  color: var(--field-fg);
+  font-family: var(--voice);
+  min-height: 100vh;
+  margin: 0;
+}
+
+/* ---- window titlebar (traffic lights) ---- */
+.wild__titlebar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 16px;
+  background: #221e17;
+  border-bottom: 1px solid #060503;
+}
+.wild__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #4a4438;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: inline-block;
+}
+.wild__dot--close,
+.wild__dot--minimize {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.wild__dot--close:hover,
+.wild__dot--close:focus-visible {
+  background: #ff5f57;
+}
+.wild__dot--minimize:hover,
+.wild__dot--minimize:focus-visible {
+  background: #febc2e;
+}
+.wild__titlebar-label {
+  margin-left: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--field-dim);
+}
+
+.wild__window { position: relative; }
+
+/* ---- decorative foliage — vine lines + leaves, drift on scroll ---- */
+.wild__vines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.wild__vine {
+  position: absolute;
+  height: auto;
+  transform: translateY(var(--vine-y, 0px)) rotate(var(--vine-rotate, 0deg)) scaleX(var(--vine-flip, 1));
+  will-change: transform;
+}
+.wild__vine-line { stroke: var(--vine-stroke); }
+.wild__vine-leaf { fill: var(--vine-leaf); }
+
+@media (max-width: 1100px) {
+  .wild__vines { display: none; }
+}
+
+/* ---- minimize-to-index animation ---- */
+.wild__window.is-minimizing {
+  animation: wild-minimize 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+@keyframes wild-minimize {
+  to {
+    transform: scale(0.02);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wild__window.is-minimizing { animation: none; }
+}
+
+/* header — quiet, gets out of the way of the photos */
+.wild__head {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 24px 8px;
+}
+.wild__title {
+  font-family: var(--voice);
+  font-weight: 500;
+  font-size: 30px;
+  letter-spacing: 0.3px;
+  margin: 0 0 6px;
+  color: var(--field-fg);
+}
+.wild__sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--field-dim);
+  margin: 0;
+}
+.wild__nav { margin-bottom: 28px; }
+.wild__nav a { color: var(--field-dim); text-decoration: none; font-family: var(--mono); font-size: 11px; }
+.wild__nav a:hover { color: var(--field-fg); }
+
+/* the stack — staggered, loose, not a grid */
+.wild__stack {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 24px 120px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  perspective: 1400px;
+}
+.wild__row { display: flex; width: 100%; }
+.wild__row--l { justify-content: flex-start; }
+.wild__row--c { justify-content: center; }
+.wild__row--r { justify-content: flex-end; }
+
+.wild__photo-slot { flex: 0 0 auto; width: 300px; max-width: 82vw; }
+
+/* ---- the photograph card ---- */
+.photo {
+  width: 300px;
+  max-width: 82vw;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+  position: relative;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.photo__inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+/* hover-tilt should track the cursor instantly; only the flip animates slowly */
+.photo:not(.is-flipped):hover .photo__inner { transition: transform 0.1s ease-out; }
+.photo.is-flipped .photo__inner { transform: rotateY(180deg); }
+
+.photo__face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--stock);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+}
+.photo__front { padding: 14px 14px 40px; }
+.photo__img {
+  width: 100% !important;
+  height: auto !important;
+  display: block;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  background: #ccc;
+}
+.photo__caption {
+  font-family: var(--voice);
+  font-size: 14px;
+  font-style: italic;
+  color: var(--ink);
+  text-align: center;
+  padding-top: 14px;
+}
+
+/* back face — summary + read more */
+.photo__back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+  display: flex;
+  flex-direction: column;
+  padding: 26px 24px 24px;
+}
+.photo__stamp {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--stamp);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.photo__title {
+  font-family: var(--voice);
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0 0 14px;
+}
+.photo__summary {
+  font-family: var(--voice);
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink-soft);
+  margin: 0;
+}
+.photo__tags {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--stamp);
+  margin: 18px 0 0;
+}
+.photo__more {
+  align-self: flex-start;
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid #cbb89a;
+  padding: 8px 15px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.02);
+}
+.photo__more:hover { background: #efe6d5; }
+
+/* hover-tilt handled by JS via CSS var on desktop */
+@media (hover: hover) and (pointer: fine) {
+  .photo:not(.is-flipped):hover .photo__inner {
+    box-shadow: 0 24px 44px rgba(0, 0, 0, 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo, .photo__inner { transition: none; }
+}
+
+/* ---- individual post page ---- */
+.wild__post {
+  position: relative;
+  z-index: 1;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 40px 24px 120px;
+}
+.wild__post-nav a {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--field-dim);
+  text-decoration: none;
+}
+.wild__post-nav a:hover { color: var(--field-fg); }
+.wild__hero {
+  margin: 28px 0 8px;
+  background: var(--stock);
+  padding: 16px 16px 20px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  border-radius: 2px;
+}
+.wild__hero img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  border-radius: 1px;
+}
+.wild__hero-cap {
+  font-family: var(--voice);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-align: center;
+  padding-top: 12px;
+}
+.wild__post-stamp {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--field-dim);
+  margin-top: 32px;
+}
+.wild__post-title {
+  font-family: var(--voice);
+  font-weight: 500;
+  font-size: 28px;
+  color: var(--field-fg);
+  margin: 8px 0 24px;
+}
+.wild__prose {
+  font-family: var(--voice);
+  font-size: 17px;
+  line-height: 1.8;
+  color: var(--field-fg);
+}
+.wild__prose p { margin: 0 0 1.2em; }
+.wild__prose a { color: #d8b98a; }
+.wild__post-tags {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--field-dim);
+  margin-top: 40px;
+}
+.wild__post-tags a { color: var(--field-dim); text-decoration: none; margin-right: 10px; }
+.wild__post-tags a:hover { color: var(--field-fg); }

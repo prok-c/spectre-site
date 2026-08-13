@@ -1,0 +1,301 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/work/avatar.jpg';
+import MiniIDE from '../components/work/MiniIDE.astro';
+import MiniJournal from '../components/journal/MiniJournal.astro';
+import MiniField from '../components/wildlife/MiniField.astro';
+import Dock from '../components/Dock.astro';
+
+// Pins on the trail map — position is percentage-based within the map
+// panel, so it stays consistent whatever the panel's actual height ends
+// up being on a given phone.
+const sections = [
+  {
+    href: '/journal',
+    icon: '📓',
+    accent: '#b5654a',
+    label: 'Journal',
+    note: 'thinking out loud',
+    top: '10%',
+    left: '16%',
+  },
+  {
+    href: '/wildlife',
+    icon: '🦊',
+    accent: '#5c7a46',
+    label: 'Field',
+    note: 'mornings, and photographs',
+    top: '40%',
+    left: '66%',
+  },
+  {
+    href: '/work',
+    icon: '☕',
+    accent: '#c9932e',
+    label: 'Work',
+    note: 'Java, Spark, etc.',
+    top: '72%',
+    left: '20%',
+  },
+];
+
+// a hand-tuned dashed path that visits each pin roughly in order
+const trailPath =
+  'M50,2 C30,8 14,8 16,14 C20,24 58,30 66,40 C78,48 58,58 44,64 C28,70 16,68 20,76 C24,84 36,88 33,94';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prashant Joshi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Newsreader:wght@500&family=Caveat:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="desktop">
+    <div class="desktop__label">
+      <div class="desktop__name">Prashant Joshi</div>
+      <div class="desktop__hint">drag a window around · click the green dot to open</div>
+    </div>
+
+    <MiniJournal />
+    <MiniField />
+    <MiniIDE />
+
+    <Dock />
+
+    <!-- compact front door, for anyone on a screen too small for the desktop -->
+    <div class="desktop__fallback">
+      <div class="fallback__header">
+        <Image src={avatar} alt="Prashant Joshi" width={72} height={72} class="fallback__avatar" />
+        <div class="fallback__id">
+          <div class="fallback__name">Prashant Joshi</div>
+          <p class="fallback__tagline">Software engineer. Wildlife photographer. Occasional writer.</p>
+        </div>
+      </div>
+
+      <div class="fallback__map" role="navigation" aria-label="Site sections">
+        <span class="fallback__here">you are here</span>
+
+        <svg class="fallback__contours" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M-5,20 C20,10 50,28 80,14 C95,8 105,16 110,10" />
+          <path d="M-5,50 C25,38 45,58 75,46 C92,40 100,50 108,44" />
+          <path d="M-5,80 C22,70 48,88 78,76 C94,70 102,80 110,74" />
+        </svg>
+
+        <svg class="fallback__trail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d={trailPath} />
+        </svg>
+
+        <svg class="fallback__compass" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="17" />
+          <path d="M20,5 L23,20 L20,35 L17,20 Z" />
+          <text x="20" y="7" text-anchor="middle">N</text>
+        </svg>
+
+        {
+          sections.map((s, i) => (
+            <a
+              class="fallback__pin"
+              href={s.href}
+              style={`top:${s.top}; left:${s.left}; --accent:${s.accent}; --delay:${i * 140}ms;`}
+            >
+              <span class="fallback__pin-badge">{s.icon}</span>
+              <span class="fallback__pin-label">{s.label}</span>
+              <span class="fallback__pin-note">{s.note}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  html { background: #1c1d1f; }
+</style>
+
+<style>
+  .desktop {
+    margin: 0;
+    min-height: 100vh;
+    background: #1c1d1f;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.03), transparent 50%);
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .desktop__label {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #cfcfcf;
+    z-index: 1;
+  }
+  .desktop__name { font-size: 22px; font-weight: 600; }
+  .desktop__hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #7a7a7a;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .desktop__fallback { display: none; }
+
+  @media (max-width: 768px) {
+    .desktop { overflow: auto; }
+    .desktop__label { display: none; }
+
+    .desktop__fallback {
+      display: flex;
+      flex-direction: column;
+      max-width: 26rem;
+      margin: 0 auto;
+      padding: 56px 20px 60px;
+    }
+
+    /* ---- header: avatar + name, the trailhead ---- */
+    .fallback__header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 4px;
+    }
+    .fallback__avatar {
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+    .fallback__name { font-size: 19px; font-weight: 600; color: #f0f0f0; }
+    .fallback__tagline {
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: #8a8a8a;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      line-height: 1.5;
+    }
+
+    /* ---- the map itself: a parchment panel with a trail and pins ---- */
+    .fallback__map {
+      position: relative;
+      margin-top: 22px;
+      height: 460px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e9ddc4;
+      background-image: radial-gradient(ellipse at 30% 20%, rgba(255, 255, 255, 0.35), transparent 60%);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(90, 70, 40, 0.25);
+    }
+
+    .fallback__here {
+      position: absolute;
+      top: 10px;
+      left: 14px;
+      z-index: 2;
+      font-family: 'Caveat', cursive;
+      font-size: 15px;
+      color: #6b5636;
+      transform: rotate(-3deg);
+    }
+
+    .fallback__contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .fallback__contours path {
+      fill: none;
+      stroke: rgba(120, 95, 55, 0.22);
+      stroke-width: 0.6;
+    }
+
+    .fallback__trail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; }
+    .fallback__trail path {
+      fill: none;
+      stroke: #8a6f45;
+      stroke-width: 0.8;
+      stroke-linecap: round;
+      stroke-dasharray: 2.2 2.4;
+      opacity: 0.6;
+    }
+
+    .fallback__compass {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      width: 34px;
+      height: 34px;
+      opacity: 0.55;
+    }
+    .fallback__compass circle { fill: none; stroke: #6b5636; stroke-width: 1; }
+    .fallback__compass path { fill: #6b5636; }
+    .fallback__compass text {
+      font-size: 7px;
+      fill: #6b5636;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+
+    .fallback__pin {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-decoration: none;
+      transform: translate(-50%, -50%) scale(0.7);
+      opacity: 0;
+      animation: pin-in 0.45s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+    .fallback__pin:active .fallback__pin-badge { transform: scale(0.92); }
+
+    .fallback__pin-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 0 0 3px rgba(255, 255, 255, 0.5);
+      transition: transform 0.12s ease;
+    }
+    .fallback__pin-label {
+      font-family: 'Caveat', cursive;
+      font-size: 19px;
+      font-weight: 600;
+      color: #40331d;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .fallback__pin-note {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+      font-size: 10.5px;
+      color: #6b5636;
+      white-space: nowrap;
+    }
+  }
+
+  @keyframes pin-in {
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fallback__pin {
+      animation: none;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+</style>

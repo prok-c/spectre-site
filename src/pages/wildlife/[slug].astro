@@ -1,0 +1,53 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import WildlifeLayout from '../../layouts/WildlifeLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('wildlife');
+  return entries.map((e) => ({ params: { slug: e.id }, props: { entry: e } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const stamp = d.date
+  .toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  .toUpperCase();
+---
+
+<WildlifeLayout title={`${d.title} — wildlife`}>
+  <article class="wild__post">
+    <nav class="wild__post-nav"><a href="/wildlife">← field</a></nav>
+
+    <figure class="wild__hero">
+      <Image
+        src={d.photo}
+        alt={d.alt}
+        width={d.photo.width}
+        height={d.photo.height}
+        widths={[640, 1000]}
+        sizes="(max-width: 680px) 92vw, 640px"
+        style={`view-transition-name: photo-${entry.id}; aspect-ratio: ${d.photo.width} / ${d.photo.height};`}
+      />
+      {d.location && <figcaption class="wild__hero-cap">{d.location}</figcaption>}
+    </figure>
+
+    <div class="wild__post-stamp">{stamp}</div>
+    <h1 class="wild__post-title">{d.title}</h1>
+
+    <div class="wild__prose">
+      <Content />
+    </div>
+
+    {
+      d.tags.length > 0 && (
+        <div class="wild__post-tags">
+          {d.tags.map((t) => (
+            <a href={`/journal/tags/${t}`}>#{t}</a>
+          ))}
+        </div>
+      )
+    }
+  </article>
+</WildlifeLayout>

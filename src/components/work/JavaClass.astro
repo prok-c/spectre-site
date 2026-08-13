@@ -1,0 +1,35 @@
+---
+interface Props {
+  name: string;
+  summary: string;
+  stack: string[];
+  role: string;
+  year: number;
+  link?: string;
+}
+const { name, summary, stack, role, year, link } = Astro.props;
+
+// Each entry is one source line, rendered as HTML so the gutter aligns 1:1.
+const lines: string[] = [
+  `<span class="c">/**</span>`,
+  `<span class="c"> * ${summary}</span>`,
+  `<span class="c"> */</span>`,
+  `<span class="k">public class</span> <span class="cl">${name}</span> {`,
+  `  <span class="f">String[]</span> stack = { ${stack.map((s) => `<span class="s">"${s}"</span>`).join(', ')} };`,
+  `  <span class="f">String</span> role = <span class="s">"${role}"</span>;`,
+  `  <span class="f">int</span> year = <span class="n">${year}</span>;`,
+  ...(link
+    ? [`  <span class="f">URI</span> live = <span class="m">URI</span>.<span class="m">create</span>(<span class="s">"${link}"</span>);`]
+    : []),
+  `}`,
+];
+---
+
+<div class="ide__code">
+  <div class="ide__gutter">
+    {lines.map((_, i) => <div>{i + 1}</div>)}
+  </div>
+  <div class="ide__code-body">
+    {lines.map((l) => <div class="ide__line" set:html={l} />)}
+  </div>
+</div>

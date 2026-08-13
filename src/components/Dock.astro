@@ -1,0 +1,167 @@
+---
+// A small mac-style dock that appears at the bottom of the index page
+// whenever one or more mini-windows have been closed, so they're never
+// unreachable. Each entry mirrors the closed window's own theme.
+interface DockEntry {
+  id: string;      // must match the mini-window's root element id
+  label: string;
+  icon: string;     // single glyph/emoji shown in the dock
+  accent: string;   // theme color for the icon background
+}
+
+const entries: DockEntry[] = [
+  { id: 'mini-journal', label: 'Journal', icon: '📓', accent: '#f6f1e4' },
+  { id: 'mini-field', label: 'Field', icon: '🦊', accent: '#14110d' },
+  { id: 'mini-ide', label: 'Work', icon: '☕', accent: '#2b2b2d' },
+];
+---
+
+<div class="dock" id="dock" role="toolbar" aria-label="Reopen closed windows">
+  {
+    entries.map((e) => (
+      <button
+        type="button"
+        class="dock__item"
+        data-dock-item={e.id}
+        style={`--accent: ${e.accent}`}
+        aria-label={`Reopen ${e.label}`}
+        hidden
+      >
+        <span class="dock__icon">{e.icon}</span>
+        <span class="dock__tooltip">{e.label}</span>
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .dock {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 18px;
+    padding: 14px 18px;
+    background: rgba(30, 30, 32, 0.65);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    z-index: 500;
+  }
+  .dock:empty { display: none; }
+
+  .dock__item {
+    position: relative;
+    width: 68px;
+    height: 68px;
+    border-radius: 16px;
+    border: 0;
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    transition: transform 0.15s ease;
+  }
+  .dock__item:hover { transform: translateY(-6px) scale(1.05); }
+  .dock__item[hidden] { display: none; }
+
+  .dock__item.is-bouncing {
+    animation: dock-bounce 0.55s ease-in-out 3;
+  }
+  @keyframes dock-bounce {
+    0%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-22px); }
+    50% { transform: translateY(0); }
+    65% { transform: translateY(-8px); }
+    80% { transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dock__item.is-bouncing { animation: none; }
+  }
+
+  .dock__tooltip {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(20, 20, 22, 0.9);
+    color: #eee;
+    font-size: 13px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.12s ease;
+  }
+  .dock__item:hover .dock__tooltip { opacity: 1; }
+
+  @media (max-width: 768px) {
+    .dock { display: none; }
+  }
+</style>
+
+<script>
+  import { restoreMiniWindow } from '../scripts/miniWindow';
+
+  function initDock() {
+    const dock = document.getElementById('dock');
+    if (!dock || dock.dataset.bound) return;
+    dock.dataset.bound = '1';
+
+    dock.querySelectorAll<HTMLButtonElement>('[data-dock-item]').forEach((btn) => {
+      const id = btn.dataset.dockItem!;
+      btn.addEventListener('click', () => {
+        restoreMiniWindow(id);
+        btn.hidden = true;
+      });
+    });
+
+    document.addEventListener('mini-window:closed', ((e: CustomEvent) => {
+      const btn = dock.querySelector<HTMLButtonElement>(`[data-dock-item="${e.detail.id}"]`);
+      if (!btn) return;
+      btn.hidden = false;
+      // restart the bounce animation even if it's somehow already mid-run
+      btn.classList.remove('is-bouncing');
+      void btn.offsetWidth;
+      btn.classList.add('is-bouncing');
+      btn.addEventListener('animationend', () => btn.classList.remove('is-bouncing'), { once: true });
+    }) as EventListener);
+
+    document.addEventListener('mini-window:restored', ((e: CustomEvent) => {
+      const btn = dock.querySelector<HTMLButtonElement>(`[data-dock-item="${e.detail.id}"]`);
+      if (btn) btn.hidden = true;
+    }) as EventListener);
+
+    // ---- auto-reopen all closed windows after 30s of inactivity ----
+    const IDLE_MS = 30_000;
+    let idleTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function reopenAllClosed() {
+      dock!.querySelectorAll<HTMLButtonElement>('[data-dock-item]').forEach((btn) => {
+        if (btn.hidden) return;
+        const id = btn.dataset.dockItem!;
+        restoreMiniWindow(id);
+        btn.hidden = true;
+      });
+    }
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(reopenAllClosed, IDLE_MS);
+    }
+
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'].forEach((evt) => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
+  }
+
+  initDock();
+  document.addEventListener('astro:page-load', initDock);
+</script>

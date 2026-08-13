@@ -1,0 +1,156 @@
+---
+import { getCollection } from 'astro:content';
+
+const entries = (await getCollection('journal')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+const latest = entries.slice(0, 2);
+const fmtDay = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase();
+---
+
+<div class="mini-book" id="mini-journal" role="button" tabindex="0" aria-label="Open journal — drag to move, click green dot to maximize">
+  <div class="mini-book__titlebar" data-drag-handle>
+    <button type="button" class="mini-book__dot mini-book__dot--close" aria-label="Close" data-mini-close></button>
+    <span class="mini-book__dot"></span>
+    <button type="button" class="mini-book__dot mini-book__dot--maximize" aria-label="Open journal" data-mini-maximize data-href="/journal"></button>
+    <span class="mini-book__title">commonplace.book</span>
+  </div>
+
+  <div class="mini-book__page">
+    <div class="mini-book__heading">
+      Commonplace <span class="mini-book__scribble">— thinking out loud</span>
+    </div>
+    {
+      latest.map((e) => (
+        <div class="mini-book__entry">
+          <div class="mini-book__date">{fmtDay(e.data.date)}</div>
+          <div class="mini-book__entry-title">{e.data.title}</div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="mini-book__resize" data-resize-handle></div>
+</div>
+
+<style>
+  .mini-book {
+    position: fixed;
+    top: 130px;
+    left: 8%;
+    width: 300px;
+    min-width: 180px;
+    min-height: 120px;
+    background: #f6f1e4;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.06);
+    font-family: 'Newsreader', Georgia, serif;
+    color: #2e2820;
+    z-index: 100;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
+    display: flex;
+    flex-direction: column;
+  }
+  .mini-book.is-dragging {
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+  .mini-book.is-resizing {
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.32), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  }
+  .mini-book.is-maximizing {
+    transition: transform 0.45s cubic-bezier(0.2, 0, 0.2, 1), opacity 0.45s ease,
+      top 0.45s cubic-bezier(0.2, 0, 0.2, 1), left 0.45s cubic-bezier(0.2, 0, 0.2, 1),
+      width 0.45s cubic-bezier(0.2, 0, 0.2, 1), height 0.45s cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  .mini-book__resize {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    height: 16px;
+    cursor: nwse-resize;
+    touch-action: none;
+  }
+  .mini-book__resize::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid #b8ac95;
+    border-bottom: 2px solid #b8ac95;
+  }
+
+  .mini-book__titlebar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    background: #ece4d1;
+    border-bottom: 1px solid #d9c9b0;
+    cursor: grab;
+  }
+  .mini-book__titlebar:active { cursor: grabbing; }
+  .mini-book__dot { width: 9px; height: 9px; border-radius: 50%; background: #b8ac95; border: 0; padding: 0; }
+  .mini-book__dot--close, .mini-book__dot--maximize { cursor: pointer; transition: background-color 0.15s ease; }
+  .mini-book__dot--close:hover { background: #ff5f57; }
+  .mini-book__dot--maximize:hover { background: #28c840; }
+  .mini-book__title {
+    margin-left: 6px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    color: #8a7c68;
+  }
+
+  .mini-book__page {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    padding: 16px 18px 20px;
+    background-image: repeating-linear-gradient(
+      #f6f1e4 0px,
+      #f6f1e4 20px,
+      #ecdfc4 20px,
+      #ecdfc4 21px
+    );
+  }
+  .mini-book__heading {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 12px;
+    color: #2e2820;
+  }
+  .mini-book__scribble {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: #8a7c68;
+  }
+  .mini-book__entry { margin-bottom: 10px; }
+  .mini-book__date {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 8.5px;
+    letter-spacing: 0.5px;
+    color: #a8977c;
+    text-transform: uppercase;
+  }
+  .mini-book__entry-title {
+    font-size: 12.5px;
+    color: #2e2820;
+    margin-top: 2px;
+  }
+
+  @media (max-width: 768px) {
+    .mini-book { display: none; }
+  }
+</style>
+
+<script>
+  import { initMiniWindow } from '../../scripts/miniWindow';
+  const init = () => initMiniWindow('mini-journal');
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>

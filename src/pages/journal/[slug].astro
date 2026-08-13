@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import JournalLayout from '../../layouts/JournalLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('journal');
+  return entries.map((e) => ({ params: { slug: e.id }, props: { entry: e } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const stamp = d.date
+  .toLocaleDateString('en-GB', { day: '2-digit', month: 'long', year: 'numeric' })
+  .toUpperCase();
+---
+
+<JournalLayout title={`${d.title} — journal`} showTabs={false}>
+  <nav class="book__nav"><a href="/journal">← back to the book</a></nav>
+
+  <article class="book__post">
+    <div class="post__date">{stamp}</div>
+    <h1 class="post__title">{d.title}</h1>
+    {d.excerpt && <div class="post__tagline">{d.excerpt}</div>}
+
+    <div class="post__body">
+      <Content />
+    </div>
+
+    {
+      d.tags.length > 0 && (
+        <div class="post__tags">
+          filed under{' '}
+          {d.tags.map((t) => (
+            <a href={`/journal/tags/${t}`}>#{t}</a>
+          ))}
+        </div>
+      )
+    }
+  </article>
+</JournalLayout>

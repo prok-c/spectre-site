@@ -1,0 +1,409 @@
+/* ============================================================
+   WORK SPACE — IntelliJ / Darcula "strong flavor"
+   Scoped under .ide so it never leaks into wildlife/journal.
+   ============================================================ */
+
+html { background: #2b2b2d; }
+body { margin: 0; }
+
+.ide {
+  /* Darcula palette */
+  --editor-bg: #2b2b2d;
+  --chrome-bg: #3c3f41;
+  --chrome-line: #212325;
+  --tree-sel: #2b2b2d;
+  --gutter: #606366;
+
+  /* Syntax colors (real Darcula) */
+  --syn-keyword: #cc7832;   /* public, class */
+  --syn-class:   #ffc66d;   /* type names */
+  --syn-field:   #9876aa;   /* fields */
+  --syn-string:  #6a8759;   /* string literals */
+  --syn-comment: #629755;   /* javadoc */
+  --syn-number:  #6897bb;   /* numeric literals */
+  --syn-method:  #ffc66d;   /* method calls */
+  --syn-doc-tag: #a8c023;
+
+  /* Text */
+  --fg:        #a9b7c6;
+  --fg-dim:    #787878;
+  --fg-folder: #e8c37a;
+
+  /* Accents */
+  --tab-active: #ffc66d;
+  --java-icon:  #f92672;
+
+  --mono: 'JetBrains Mono', 'Fira Code', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  background: var(--editor-bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---- window title bar ---- */
+.ide__titlebar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--chrome-line);
+}
+.ide__dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #5c5f61;
+  display: inline-block;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ide__dot--close,
+.ide__dot--minimize {
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.ide__dot--close:hover,
+.ide__dot--close:focus-visible {
+  background: #ff5f57;
+}
+.ide__dot--minimize:hover,
+.ide__dot--minimize:focus-visible {
+  background: #febc2e;
+}
+
+/* ---- minimize-to-index animation ---- */
+.ide.is-minimizing {
+  animation: ide-minimize 0.4s cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+@keyframes ide-minimize {
+  to {
+    transform: scale(0.02);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ide.is-minimizing { animation: none; }
+}
+.ide__title { margin-left: 10px; font-size: 12px; color: var(--fg); }
+
+/* ---- tab bar — click to switch, × to close, reopen via the sidebar ---- */
+.ide__tabs {
+  display: flex;
+  background: var(--chrome-bg);
+  padding: 0 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ide__tabs::-webkit-scrollbar { display: none; }
+.ide__tab {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  font-size: 12px;
+  color: var(--fg-dim);
+  white-space: nowrap;
+  border-top: 2px solid transparent;
+}
+.ide__tab--active {
+  background: var(--editor-bg);
+  color: var(--fg);
+  border-top-color: var(--tab-active);
+}
+.ide__tab-icon { color: var(--java-icon); font-size: 14px; }
+.ide__tab-icon--md { color: #6897bb; }
+.ide__tab-icon--pdf { color: #e06c75; font-size: 14px; }
+
+.ide__tab-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 4px 8px 16px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ide__tab-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0 6px 0 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg-dim);
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ide__tab-close:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); color: #ff6b68; }
+
+/* ---- resume: the label opens a preview page (tilts like the wildlife
+   photos); the ⬇ downloads the PDF directly; × closes like any other tab ---- */
+.ide__tab--resume {
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out, background-color 0.15s ease;
+  will-change: transform;
+}
+.ide__tab--resume:hover,
+.ide__tab--resume.ide__tab--active {
+  background: rgba(255, 198, 109, 0.08);
+  border-top-color: var(--tab-active);
+}
+.ide__tab--resume.ide__tab--active { color: var(--fg); }
+.ide__tab-dl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--fg-dim);
+  text-decoration: none;
+  font-size: 12px;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ide__tab-dl:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); color: var(--tab-active); }
+
+.ide__node--resume {
+  display: flex;
+  align-items: center;
+  padding: 0 8px 0 0;
+}
+.ide__node--resume:hover { background: rgba(255, 255, 255, 0.04); }
+.ide__node--resume.ide__node--active { background: var(--tree-sel); }
+.ide__node-icon--pdf { color: #e06c75; }
+.ide__node-main {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  padding: 4px 14px;
+  color: var(--fg);
+  text-decoration: none;
+  font-size: 13px;
+}
+.ide__node-dl {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--fg-dim);
+  text-decoration: none;
+  font-size: 11px;
+  opacity: 0.5;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.ide__node-dl:hover { opacity: 1; background: rgba(255, 255, 255, 0.08); color: var(--tab-active); }
+
+/* ---- resume preview page: the tilting "document" card ---- */
+.ide__resume-preview { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
+.ide__resume-card {
+  width: 340px;
+  max-width: 100%;
+  cursor: default;
+  transform-style: preserve-3d;
+  transition: transform 0.15s ease-out;
+  will-change: transform;
+  background: #f6f1e4;
+  padding: 14px 14px 20px;
+  border-radius: 2px;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+}
+.ide__resume-card img { width: 100%; height: auto; display: block; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+.ide__resume-caption {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--fg-dim);
+  text-align: center;
+  margin-top: 18px;
+}
+.ide__resume-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  padding: 9px 18px;
+  border-radius: 4px;
+  background: var(--tab-active);
+  color: #2b2b2d;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: filter 0.15s ease;
+}
+.ide__resume-download:hover { filter: brightness(1.08); }
+
+/* ---- main body: sidebar + editor ---- */
+.ide__body { display: flex; min-height: 70vh; }
+
+.ide__sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: var(--chrome-bg);
+  border-right: 1px solid var(--chrome-line);
+  padding: 12px 0;
+}
+
+/* mobile-only native dropdown; hidden entirely on desktop */
+.ide__sidebar-select { display: none; }
+
+.ide__tree-label {
+  font-size: 11px;
+  color: var(--fg-dim);
+  padding: 0 14px 8px;
+  letter-spacing: 0.5px;
+}
+.ide__node {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 14px;
+  font-size: 13px;
+  color: var(--fg);
+  text-decoration: none;
+  line-height: 1.4;
+}
+.ide__node:hover { background: rgba(255,255,255,0.04); }
+.ide__node--active { background: var(--tree-sel); }
+.ide__node--folder { color: var(--fg-folder); }
+.ide__node--indent-1 { padding-left: 30px; }
+.ide__node--indent-2 {
+  padding-left: 46px;
+  padding-right: 8px;
+  word-break: break-word;
+}
+.ide__node-icon { font-size: 13px; flex-shrink: 0; }
+.ide__node-icon--java { color: var(--java-icon); }
+.ide__node-icon--md { color: #6897bb; }
+
+.ide__editor {
+  flex: 1;
+  padding: 20px 26px;
+  overflow-x: auto;
+}
+
+/* ---- code rendering ---- */
+.ide__code {
+  display: flex;
+  gap: 20px;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.ide__gutter {
+  color: var(--gutter);
+  text-align: right;
+  user-select: none;
+  flex-shrink: 0;
+}
+.ide__code-body { min-width: 0; }
+.ide__line { white-space: pre-wrap; word-break: break-word; }
+
+.k  { color: var(--syn-keyword); }
+.cl { color: var(--syn-class); }
+.f  { color: var(--syn-field); }
+.s  { color: var(--syn-string); }
+.c  { color: var(--syn-comment); }
+.n  { color: var(--syn-number); }
+.m  { color: var(--syn-method); }
+
+/* ---- status bar ---- */
+.ide__status {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 14px;
+  background: var(--chrome-bg);
+  border-top: 1px solid var(--chrome-line);
+  font-size: 11px;
+  color: var(--fg-dim);
+}
+.ide__status a { color: var(--fg-dim); text-decoration: none; }
+.ide__status a:hover { color: var(--fg); }
+
+/* ---- avatar (about page) ---- */
+.ide__avatar {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  margin: 4px 0 18px;
+  border: 2px solid var(--chrome-line);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* ---- markdown prose inside case studies (about.md, project bodies) ---- */
+.ide__prose { max-width: 68ch; }
+.ide__prose h2 { color: var(--syn-class); font-size: 15px; margin: 1.6em 0 0.6em; font-weight: 500; }
+.ide__prose p  { margin: 0.8em 0; }
+.ide__prose a  { color: #589df6; }
+.ide__prose code {
+  background: rgba(255,255,255,0.06);
+  padding: 1px 5px;
+  border-radius: 3px;
+  color: var(--syn-string);
+}
+.ide__prose ul { padding-left: 1.4em; }
+
+/* ---- responsive: one nav, not two ----
+   The tabs bar is a desktop-tab metaphor (open/close) that doesn't map to
+   touch, so it's dropped entirely. The file tree is replaced outright by
+   a native <select> — nothing here touches the desktop tree at all. */
+@media (max-width: 680px) {
+  .ide__tabs { display: none; }
+  .ide__body { flex-direction: column; }
+
+  .ide__sidebar {
+    width: 100%;
+    padding: 10px 14px;
+    border-right: none;
+    border-bottom: 1px solid var(--chrome-line);
+  }
+
+  .ide__sidebar-drop { display: none; }
+
+  .ide__sidebar-select {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 12px 34px 12px 12px;
+    background: var(--editor-bg)
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23787878' d='M4 6l4 4 4-4'/%3E%3C/svg%3E")
+      no-repeat right 10px center / 14px;
+    color: var(--fg);
+    font-family: var(--mono);
+    /* 16px, not 13px: anything smaller triggers iOS Safari's
+       auto-zoom-on-focus, which makes the whole page jump when tapped */
+    font-size: 16px;
+    line-height: 1.3;
+    border: 1px solid var(--chrome-line);
+    border-radius: 6px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto; }
+}

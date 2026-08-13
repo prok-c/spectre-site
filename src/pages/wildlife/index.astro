@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import WildlifeLayout from '../../layouts/WildlifeLayout.astro';
+import Photo from '../../components/wildlife/Photo.astro';
+
+const entries = (await getCollection('wildlife')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+const rows = ['l', 'r', 'c'] as const; // loose stagger pattern
+const fmtStamp = (d: Date) =>
+  d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase();
+---
+
+<WildlifeLayout>
+  <header class="wild__head">
+    <h1 class="wild__title">Field</h1>
+    <p class="wild__sub">photographs, and the mornings behind them</p>
+  </header>
+
+  <main class="wild__stack">
+    {
+      entries.map((e, i) => (
+        <div class={`wild__row wild__row--${rows[i % rows.length]}`}>
+          <Photo
+            id={e.id}
+            title={e.data.title}
+            summary={e.data.summary}
+            photo={e.data.photo}
+            alt={e.data.alt}
+            caption={e.data.title}
+            date={fmtStamp(e.data.date)}
+            tags={e.data.tags}
+          />
+        </div>
+      ))
+    }
+  </main>
+</WildlifeLayout>

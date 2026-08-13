@@ -1,0 +1,357 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { getCollection } from 'astro:content';
+import MobileNotice from '../components/MobileNotice.astro';
+import '../styles/work.css';
+
+interface Props {
+  activeFile: string;   // e.g. "PaymentGateway.java" or "about.md"
+  title?: string;
+}
+const { activeFile, title = 'Prashant Joshi — work' } = Astro.props;
+
+const projects = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+
+// files that live in the tree alongside projects
+const docs = [
+  { slug: 'about', file: 'about.md' },
+  { slug: 'contact', file: 'contact.md' },
+];
+
+// Single source of truth for every file that can appear as a tab —
+// used both for the initial server-rendered bar and by the client
+// script that owns open/close state after hydration.
+type TabKind = 'pdf' | 'java' | 'md';
+interface TabEntry { id: string; href: string; label: string; kind: TabKind }
+
+const catalog: TabEntry[] = [
+  { id: 'Resume.pdf', href: '/work/resume', label: 'Resume.pdf', kind: 'pdf' },
+  ...projects.map((p) => ({
+    id: `${p.data.title}.java`,
+    href: `/work/${p.id}`,
+    label: `${p.data.title}.java`,
+    kind: 'java' as const,
+  })),
+  ...docs.map((d) => ({ id: d.file, href: `/work/${d.slug}`, label: d.file, kind: 'md' as const })),
+];
+
+// first-visit default — resume + a couple projects + about, mirrors
+// what used to be hardcoded as "decorative" tabs
+const defaultOpenIds = [
+  'Resume.pdf',
+  ...projects.slice(0, 2).map((p) => `${p.data.title}.java`),
+  'about.md',
+];
+
+// server-rendered fallback bar (no-JS, and first paint before hydration)
+const openTabs = catalog.filter(
+  (t) => defaultOpenIds.includes(t.id) || t.id === activeFile
+);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body>
+    <div class="ide" style="view-transition-name: ide-page;">
+      <div class="ide__titlebar">
+        <a href="/" class="ide__dot ide__dot--close" aria-label="Back to index"></a>
+        <button
+          type="button"
+          class="ide__dot ide__dot--minimize"
+          aria-label="Minimize to index"
+          data-minimize
+        ></button>
+        <span class="ide__dot"></span>
+        <span class="ide__title">prashant-portfolio</span>
+      </div>
+
+      <div class="ide__tabs" id="ide-tabs">
+        {
+          openTabs.map((t) =>
+            t.kind === 'pdf' ? (
+              <div
+                class={`ide__tab ide__tab--resume ${activeFile === t.id ? 'ide__tab--active' : ''}`}
+                data-tilt
+                data-tab-id={t.id}
+              >
+                <a href={t.href} class="ide__tab-main">
+                  <span class="ide__tab-icon ide__tab-icon--pdf">📄</span>
+                  {t.label}
+                </a>
+                <a
+                  href="/resume.pdf"
+                  download="Prashant-Joshi-Resume.pdf"
+                  class="ide__tab-dl"
+                  aria-label="Download Resume.pdf"
+                  title="Download PDF"
+                >
+                  ⬇
+                </a>
+                <button type="button" class="ide__tab-close" data-tab-close aria-label={`Close ${t.label}`} title="Close">
+                  ×
+                </button>
+              </div>
+            ) : (
+              <div class={`ide__tab ${t.id === activeFile ? 'ide__tab--active' : ''}`} data-tab-id={t.id}>
+                <a href={t.href} class="ide__tab-main">
+                  <span class={`ide__tab-icon ${t.kind === 'md' ? 'ide__tab-icon--md' : ''}`}>
+                    {t.kind === 'java' ? '☕' : '▤'}
+                  </span>
+                  {t.label}
+                </a>
+                <button type="button" class="ide__tab-close" data-tab-close aria-label={`Close ${t.label}`} title="Close">
+                  ×
+                </button>
+              </div>
+            )
+          )
+        }
+      </div>
+
+      <div class="ide__body">
+        <aside class="ide__sidebar">
+          <!-- mobile only: a real, native dropdown — the file tree below
+               is desktop-only and untouched -->
+          <select class="ide__sidebar-select" id="ide-mobile-nav" aria-label="Jump to file">
+            <option value="/work/resume" selected={activeFile === 'Resume.pdf'}>
+              📄 Resume.pdf
+            </option>
+            <optgroup label="Projects">
+              {
+                projects.map((p) => (
+                  <option value={`/work/${p.id}`} selected={`${p.data.title}.java` === activeFile}>
+                    ☕ {p.data.title}
+                  </option>
+                ))
+              }
+            </optgroup>
+            {
+              docs.map((d) => (
+                <option value={`/work/${d.slug}`} selected={d.file === activeFile}>
+                  ▤ {d.file}
+                </option>
+              ))
+            }
+          </select>
+
+          <!-- desktop only: the always-expanded file tree (plain div —
+               no collapse behavior needed, so no <details> fragility) -->
+          <div class="ide__sidebar-drop">
+            <div class="ide__sidebar-list">
+              <div class="ide__tree-label">PROJECT</div>
+              <div
+                class={`ide__node ide__node--resume ${activeFile === 'Resume.pdf' ? 'ide__node--active' : ''}`}
+              >
+                <a href="/work/resume" class="ide__node-main">
+                  <span class="ide__node-icon ide__node-icon--pdf">📄</span>
+                  Resume.pdf
+                </a>
+                <a
+                  href="/resume.pdf"
+                  download="Prashant-Joshi-Resume.pdf"
+                  class="ide__node-dl"
+                  aria-label="Download Resume.pdf"
+                  title="Download PDF"
+                >
+                  ⬇
+                </a>
+              </div>
+              <div class="ide__node ide__node--folder">
+                <span class="ide__node-icon">▾</span> src
+              </div>
+              <div class="ide__node ide__node--folder ide__node--indent-1">
+                <span class="ide__node-icon">▾</span> projects
+              </div>
+              {
+                projects.map((p) => (
+                  <a
+                    href={`/work/${p.id}`}
+                    class={`ide__node ide__node--indent-2 ${
+                      `${p.data.title}.java` === activeFile ? 'ide__node--active' : ''
+                    }`}
+                  >
+                    <span class="ide__node-icon ide__node-icon--java">☕</span>
+                    {p.data.title}
+                  </a>
+                ))
+              }
+              {
+                docs.map((d) => (
+                  <a
+                    href={`/work/${d.slug}`}
+                    class={`ide__node ide__node--indent-1 ${
+                      d.file === activeFile ? 'ide__node--active' : ''
+                    }`}
+                  >
+                    <span class="ide__node-icon ide__node-icon--md">▤</span>
+                    {d.file}
+                  </a>
+                ))
+              }
+            </div>
+          </div>
+        </aside>
+
+        <main class="ide__editor">
+          <slot />
+        </main>
+      </div>
+
+      <div class="ide__status">
+        <span>&#9095; main</span>
+        <span>UTF-8 &middot; Java 21 &middot; {activeFile}</span>
+      </div>
+    </div>
+
+    <MobileNotice />
+
+    <script>
+      // Mobile-only native dropdown — plain <select>, navigates on change.
+      // Entirely separate from the desktop tree, touches nothing there.
+      function initMobileNav() {
+        const sel = document.getElementById('ide-mobile-nav');
+        if (!(sel instanceof HTMLSelectElement) || sel.dataset.bound) return;
+        sel.dataset.bound = '1';
+        sel.addEventListener('change', () => {
+          if (sel.value) window.location.href = sel.value;
+        });
+      }
+      initMobileNav();
+      document.addEventListener('astro:page-load', initMobileNav);
+    </script>
+
+    <script>
+      import { initMinimizeToIndex } from '../scripts/minimizeToIndex';
+      const init = () => initMinimizeToIndex('.ide');
+      init();
+      document.addEventListener('astro:page-load', init);
+    </script>
+
+    <script define:vars={{ catalog, defaultOpenIds, activeFile }}>
+      // ---- open-tab state (IntelliJ-style): click a tab to switch to it,
+      // × to close it, reopen a closed file by clicking it in the sidebar.
+      // State lives in localStorage so it survives navigation between pages.
+      const STORAGE_KEY = 'ide-open-tabs-v1';
+      const validIds = new Set(catalog.map(function (t) { return t.id; }));
+
+      function loadStoredIds() {
+        let ids;
+        try {
+          ids = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        } catch (e) {
+          ids = null;
+        }
+        if (!Array.isArray(ids)) ids = defaultOpenIds.slice();
+        return ids.filter(function (id) { return validIds.has(id); });
+      }
+
+      function writeOpenIds(ids) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ids));
+      }
+
+      // hover-tilt (same technique as the wildlife photos), dialed down
+      function bindTilt(el) {
+        const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!fine || reduce || el.dataset.tiltBound) return;
+        el.dataset.tiltBound = '1';
+        el.addEventListener('mousemove', function (e) {
+          const r = el.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform =
+            'perspective(400px) rotateY(' + x * 10 + 'deg) rotateX(' + -y * 10 + 'deg) scale(1.04)';
+        });
+        el.addEventListener('mouseleave', function () {
+          el.style.transform = '';
+        });
+      }
+      function bindAllTilt() {
+        document.querySelectorAll('[data-tilt]').forEach(bindTilt);
+      }
+
+      function renderTabs(ids) {
+        const bar = document.getElementById('ide-tabs');
+        if (!bar) return;
+        bar.innerHTML = '';
+
+        ids.forEach(function (id) {
+          const t = catalog.find(function (c) { return c.id === id; });
+          if (!t) return;
+          const isActive = id === activeFile;
+          const isResume = t.kind === 'pdf';
+
+          const wrap = document.createElement('div');
+          wrap.className =
+            'ide__tab' + (isActive ? ' ide__tab--active' : '') + (isResume ? ' ide__tab--resume' : '');
+          wrap.dataset.tabId = id;
+          if (isResume) wrap.setAttribute('data-tilt', '');
+
+          const main = document.createElement('a');
+          main.className = 'ide__tab-main';
+          main.href = t.href;
+          const icon = document.createElement('span');
+          icon.className =
+            'ide__tab-icon' + (t.kind === 'md' ? ' ide__tab-icon--md' : t.kind === 'pdf' ? ' ide__tab-icon--pdf' : '');
+          icon.textContent = t.kind === 'java' ? '☕' : t.kind === 'pdf' ? '📄' : '▤';
+          main.appendChild(icon);
+          main.appendChild(document.createTextNode(t.label));
+          wrap.appendChild(main);
+
+          if (isResume) {
+            const dl = document.createElement('a');
+            dl.className = 'ide__tab-dl';
+            dl.href = '/resume.pdf';
+            dl.setAttribute('download', 'Prashant-Joshi-Resume.pdf');
+            dl.setAttribute('aria-label', 'Download Resume.pdf');
+            dl.title = 'Download PDF';
+            dl.textContent = '⬇';
+            wrap.appendChild(dl);
+          }
+
+          const close = document.createElement('button');
+          close.type = 'button';
+          close.className = 'ide__tab-close';
+          close.setAttribute('aria-label', 'Close ' + t.label);
+          close.title = 'Close';
+          close.textContent = '×';
+          close.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const next = loadStoredIds().filter(function (x) { return x !== id; });
+            writeOpenIds(next);
+            renderTabs(next);
+          });
+          wrap.appendChild(close);
+
+          bar.appendChild(wrap);
+        });
+
+        bindAllTilt();
+      }
+
+      function initTabs() {
+        let ids = loadStoredIds();
+        if (!ids.includes(activeFile) && validIds.has(activeFile)) ids = ids.concat([activeFile]);
+        writeOpenIds(ids);
+        renderTabs(ids);
+      }
+
+      initTabs();
+      document.addEventListener('astro:page-load', initTabs);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,99 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { getCollection } from 'astro:content';
+import '../styles/journal.css';
+
+interface Props {
+  title?: string;
+  showTabs?: boolean;
+}
+const { title = 'Prashant Joshi — journal', showTabs = true } = Astro.props;
+
+// collect all tags used across journal entries for the sticky tabs
+const entries = await getCollection('journal');
+const tagSet = new Map<string, number>();
+for (const e of entries) for (const t of e.data.tags) {
+  tagSet.set(t, (tagSet.get(t) ?? 0) + 1);
+}
+const tags = [...tagSet.keys()].sort();
+
+// Tag vocabulary is whatever the writer uses — don't assume a fixed set.
+// Hash each tag to a stable slot in a fixed palette so colors stay varied
+// (and consistent across reloads) no matter what the tags actually are.
+const palette = [
+  { bg: '#c9d9c0', fg: '#2f4028' }, // green
+  { bg: '#c6cfdd', fg: '#28334a' }, // blue
+  { bg: '#e0d3c2', fg: '#4a3c2a' }, // beige
+  { bg: '#dcd0d8', fg: '#432f3c' }, // pink
+  { bg: '#d9cdc0', fg: '#453529' }, // tan
+  { bg: '#e3c9b6', fg: '#5a3420' }, // rust
+  { bg: '#c3d9d3', fg: '#264a42' }, // teal
+  { bg: '#d6c9e0', fg: '#3c2a4a' }, // lavender
+  { bg: '#d4d9b8', fg: '#3f4a26' }, // olive
+];
+function hash(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+const tagColor = (t: string) => palette[hash(t.toLowerCase()) % palette.length];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Caveat:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body class="book">
+    <div class="book__sheet" style="view-transition-name: book-page;">
+      <div class="book__titlebar">
+        <a href="/" class="book__dot book__dot--close" aria-label="Back to index"></a>
+        <button
+          type="button"
+          class="book__dot book__dot--minimize"
+          aria-label="Minimize to index"
+          data-minimize
+        ></button>
+        <span class="book__dot"></span>
+        <span class="book__titlebar-label">commonplace.book</span>
+      </div>
+
+      {
+        showTabs && tags.length > 0 && (
+          <nav class="book__tabs" aria-label="Filter by tag">
+            {tags.map((t) => {
+              const c = tagColor(t);
+              return (
+                <a
+                  class="tab"
+                  style={`background: ${c.bg}; color: ${c.fg};`}
+                  href={`/journal/tags/${t}`}
+                >
+                  {t}
+                </a>
+              );
+            })}
+          </nav>
+        )
+      }
+      <div class="book__inner">
+        <slot />
+      </div>
+    </div>
+
+    <script>
+      import { initMinimizeToIndex } from '../scripts/minimizeToIndex';
+      const init = () => initMinimizeToIndex('.book__sheet');
+      init();
+      document.addEventListener('astro:page-load', init);
+    </script>
+  </body>
+</html>

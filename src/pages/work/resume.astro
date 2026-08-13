@@ -1,0 +1,24 @@
+---
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import { Image } from 'astro:assets';
+import resumePreview from '../../assets/work/resume-preview.png';
+---
+
+<WorkLayout activeFile="Resume.pdf" title="resume — work">
+  <div class="ide__resume-preview">
+    <div class="ide__resume-card" data-tilt>
+      <Image
+        src={resumePreview}
+        alt="Prashant Joshi — resume preview"
+        width={340}
+        height={440}
+        widths={[340, 680]}
+        sizes="340px"
+      />
+    </div>
+    <div class="ide__resume-caption">Resume.pdf &middot; 1 page</div>
+    <a class="ide__resume-download" href="/resume.pdf" download="Prashant-Joshi-Resume.pdf">
+      ⬇ Download PDF
+    </a>
+  </div>
+</WorkLayout>

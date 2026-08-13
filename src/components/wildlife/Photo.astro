@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  id: string;
+  title: string;
+  summary: string;
+  photo: ImageMetadata;
+  alt: string;
+  caption: string;   // short caption under the print
+  date: string;      // preformatted, e.g. "12 JAN"
+  tags: string[];
+}
+const { id, title, summary, photo, alt, caption, date, tags } = Astro.props;
+---
+
+<div class="wild__photo-slot">
+  <button
+    class="photo"
+    data-photo
+    aria-label={`${title} — tap to read`}
+  >
+    <div class="photo__inner" data-inner>
+      <!-- FRONT -->
+      <div class="photo__face photo__front">
+        <Image
+          src={photo}
+          alt={alt}
+          class="photo__img"
+          width={300}
+          height={375}
+          widths={[300, 600]}
+          sizes="300px"
+          style={`view-transition-name: photo-${id}`}
+        />
+        <div class="photo__caption">{caption}</div>
+      </div>
+
+      <!-- BACK -->
+      <div class="photo__face photo__back">
+        <div class="photo__stamp">{date} · wildlife</div>
+        <h3 class="photo__title">{title}</h3>
+        <p class="photo__summary">{summary}</p>
+        {tags.length > 0 && (
+          <div class="photo__tags">{tags.map((t) => `#${t}`).join(' ')}</div>
+        )}
+        <a class="photo__more" href={`/wildlife/${id}`}>read more →</a>
+      </div>
+    </div>
+  </button>
+</div>

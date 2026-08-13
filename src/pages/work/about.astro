@@ -1,0 +1,58 @@
+---
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import { Image } from 'astro:assets';
+import avatar from '../../assets/work/avatar.jpg';
+---
+
+<WorkLayout activeFile="about.md" title="about — work">
+  <div class="ide__prose">
+    <p style="color: var(--syn-comment);">
+      &lt;!-- about.md --&gt;
+    </p>
+
+    <Image
+      src={avatar}
+      alt="Prashant Joshi"
+      width={500}
+      height={500}
+      class="ide__avatar"
+    />
+
+    <h2># Prashant Joshi</h2>
+    <p>
+      Associate (SDE 2) on the Risk Data Technology team at Morgan Stanley,
+      working on high-throughput data processing and scalable backend
+      systems for trade processing, risk analytics, and regulatory
+      reporting. I build and optimize distributed pipelines with Java,
+      Spark, and Spring Boot to process multi-million record datasets, and
+      correctness under regulatory scrutiny matters more to me than raw
+      throughput — though I'll take both.
+    </p>
+
+    <h2># Currently</h2>
+    <p>
+      Two things at once: continuing the modernization of the equities
+      market platform from Perl to Java + Spark — a project I started as a
+      Wissen Technology consultant on the Morgan Stanley account and now
+      own directly as a full-time engineer since July 2026 — and running
+      the Airlines Stressed Exposure Reporting Framework, a scenario-based
+      exposure analytics platform for Credit Risk. Off the clock, I'm
+      usually behind a camera somewhere cold — see the
+      <a href="/wildlife"> wildlife</a> space for that, or the
+      <a href="/journal"> journal</a> for everything in between.
+    </p>
+
+    <h2># How I work</h2>
+    <ul>
+      <li>I chase tigers in the wild and bugs in my code.</li>
+      <li>I like difficult problems, unreasonable ideas, and figuring out both.</li>
+      <li>I'm usually curious enough to ask why, and stubborn enough to find out.</li>
+    </ul>
+
+    <h2># Education</h2>
+    <p>
+      B.E. in Computer Science and Engineering, B.M.S. College of
+      Engineering, Bengaluru (2020–2024).
+    </p>
+  </div>
+</WorkLayout>

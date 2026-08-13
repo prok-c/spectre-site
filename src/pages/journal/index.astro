@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import JournalLayout from '../../layouts/JournalLayout.astro';
+
+const entries = (await getCollection('journal')).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
+);
+
+// group by "Month YYYY" for the handwritten section headers
+const groups: { label: string; items: typeof entries }[] = [];
+for (const e of entries) {
+  const label = e.data.date.toLocaleDateString('en-GB', {
+    month: 'long',
+    year: 'numeric',
+  });
+  let g = groups.find((x) => x.label === label);
+  if (!g) groups.push((g = { label, items: [] }));
+  g.items.push(e);
+}
+
+const fmtDay = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }).toUpperCase();
+---
+
+<JournalLayout>
+  <h1 class="book__title">
+    Commonplace <span class="book__scribble">— thinking out loud</span>
+  </h1>
+
+  {
+    groups.map((g) => (
+      <section>
+        <div class="book__month">{g.label}</div>
+        {g.items.map((e) => (
+          <a class="entry" href={`/journal/${e.id}`}>
+            <div class="entry__date">{fmtDay(e.data.date)}</div>
+            <h2 class="entry__title">{e.data.title}</h2>
+            {e.data.excerpt && <p class="entry__excerpt">{e.data.excerpt}</p>}
+          </a>
+        ))}
+      </section>
+    ))
+  }
+</JournalLayout>

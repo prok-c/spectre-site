@@ -1,0 +1,147 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import Vines from '../components/wildlife/Vines.astro';
+import '../styles/wildlife.css';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Prashant Joshi — wildlife' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <ClientRouter />
+  </head>
+  <body class="wild">
+    <div class="wild__titlebar">
+      <a href="/" class="wild__dot wild__dot--close" aria-label="Back to index"></a>
+      <button
+        type="button"
+        class="wild__dot wild__dot--minimize"
+        aria-label="Minimize to index"
+        data-minimize
+      ></button>
+      <span class="wild__dot"></span>
+      <span class="wild__titlebar-label">field.log</span>
+    </div>
+
+    <div class="wild__window">
+      <Vines />
+      <slot />
+    </div>
+
+    <script>
+      // Tilt on hover (desktop) + flip on click. Re-init after each
+      // view transition so it works on client-side navigations too.
+      function initPhotos() {
+        const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        document.querySelectorAll<HTMLButtonElement>('[data-photo]').forEach((card) => {
+          if (card.dataset.bound) return;
+          card.dataset.bound = '1';
+          const inner = card.querySelector<HTMLElement>('[data-inner]');
+          if (!inner) return;
+
+          // desktop hover-tilt
+          if (fine && !reduce) {
+            card.addEventListener('mousemove', (e) => {
+              if (card.classList.contains('is-flipped')) return;
+              const r = card.getBoundingClientRect();
+              const x = (e.clientX - r.left) / r.width - 0.5;
+              const y = (e.clientY - r.top) / r.height - 0.5;
+              inner.style.transform =
+                `rotateY(${x * 16}deg) rotateX(${-y * 16}deg) scale(1.03)`;
+            });
+            card.addEventListener('mouseleave', () => {
+              if (card.classList.contains('is-flipped')) return;
+              inner.style.transform = '';
+            });
+          }
+
+          // click / tap to flip
+          card.addEventListener('click', (e) => {
+            // let the "read more" link navigate without flipping back
+            if ((e.target as HTMLElement).closest('.photo__more')) return;
+            const flipping = !card.classList.contains('is-flipped');
+            inner.style.transform = '';           // clear any tilt first
+            card.classList.toggle('is-flipped', flipping);
+          });
+        });
+
+        // mobile: tilt slightly based on scroll position
+        if (!fine && !reduce) initScrollTilt();
+      }
+
+      let scrollBound = false;
+      function initScrollTilt() {
+        if (scrollBound) return;
+        scrollBound = true;
+        const update = () => {
+          const vh = window.innerHeight;
+          document.querySelectorAll<HTMLElement>('[data-inner]').forEach((inner) => {
+            const card = inner.closest('.photo');
+            if (card?.classList.contains('is-flipped')) return;
+            const r = inner.getBoundingClientRect();
+            const center = r.top + r.height / 2;
+            const offset = (center - vh / 2) / (vh / 2); // -1..1
+            const clamped = Math.max(-1, Math.min(1, offset));
+            inner.style.transform = `rotateX(${clamped * -8}deg)`;
+          });
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      }
+
+      initPhotos();
+      document.addEventListener('astro:page-load', initPhotos);
+    </script>
+
+    <script>
+      // Foliage parallax — each vine drifts at its own (slow) rate as the
+      // page scrolls, purely decorative, skipped entirely for
+      // prefers-reduced-motion.
+      let vinesBound = false;
+      function initVinesParallax() {
+        if (vinesBound) return;
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const vines = document.querySelectorAll<HTMLElement>('.wild__vine');
+        if (reduce || !vines.length) return;
+        vinesBound = true;
+
+        const update = () => {
+          const y = window.scrollY;
+          vines.forEach((v) => {
+            const speed = parseFloat(v.dataset.parallax || '0.1');
+            v.style.setProperty('--vine-y', `${y * speed}px`);
+          });
+        };
+        window.addEventListener('scroll', update, { passive: true });
+        update();
+      }
+
+      initVinesParallax();
+      document.addEventListener('astro:page-load', () => {
+        vinesBound = false;
+        initVinesParallax();
+      });
+    </script>
+
+    <script>
+      import { initMinimizeToIndex } from '../scripts/minimizeToIndex';
+      const init = () => initMinimizeToIndex('.wild__window');
+      init();
+      document.addEventListener('astro:page-load', init);
+    </script>
+  </body>
+</html>

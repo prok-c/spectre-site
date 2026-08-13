@@ -1,0 +1,303 @@
+---
+import { Image } from 'astro:assets';
+import avatar from '../assets/work/avatar.jpg';
+import MiniIDE from '../components/work/MiniIDE.astro';
+import MiniJournal from '../components/journal/MiniJournal.astro';
+import MiniField from '../components/wildlife/MiniField.astro';
+import Dock from '../components/Dock.astro';
+import MobileNotice from '../components/MobileNotice.astro';
+
+// Stars on the chart — plain 0-100 coordinates (matching the SVG
+// viewBox exactly, no percentage-resolution ambiguity), with "you"
+// (the avatar) as the fixed point they're all plotted from.
+const you = { x: 50, y: 16 };
+
+const sections = [
+  {
+    href: '/journal',
+    icon: '📓',
+    accent: '#e7c9a8',
+    label: 'Journal',
+    note: 'thinking out loud',
+    x: 22,
+    y: 46,
+  },
+  {
+    href: '/wildlife',
+    icon: '🦊',
+    accent: '#9fd0a8',
+    label: 'Field',
+    note: 'mornings, and photographs',
+    x: 78,
+    y: 52,
+  },
+  {
+    href: '/work',
+    icon: '☕',
+    accent: '#ffc66d',
+    label: 'Work',
+    note: 'Java, Spark, etc.',
+    x: 50,
+    y: 84,
+  },
+];
+
+// a handful of small background stars, purely decorative
+const bgStars = [
+  { x: 80, y: 8 },
+  { x: 12, y: 20 },
+  { x: 92, y: 30 },
+  { x: 55, y: 36 },
+  { x: 8, y: 62 },
+  { x: 95, y: 68 },
+  { x: 30, y: 76 },
+  { x: 75, y: 92 },
+  { x: 15, y: 95 },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prashant Joshi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="desktop">
+    <div class="desktop__label">
+      <div class="desktop__name">Prashant Joshi</div>
+      <div class="desktop__hint">drag a window around · click the green dot to open</div>
+    </div>
+
+    <MiniJournal />
+    <MiniField />
+    <MiniIDE />
+
+    <Dock />
+
+    <MobileNotice />
+
+    <!-- compact front door, for anyone on a screen too small for the desktop -->
+    <div class="desktop__fallback">
+      <div class="fallback__intro">
+        <div class="fallback__name">Prashant Joshi</div>
+        <p class="fallback__tagline">Software engineer. Wildlife photographer. Occasional writer.</p>
+      </div>
+
+      <div class="fallback__sky">
+        <!-- everything below is drawn in one coordinate system, 0-100 on
+             each axis, so the SVG lines and the HTML pins agree exactly -->
+        <svg class="fallback__sky-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {
+            bgStars.map((s) => (
+              <circle class="fallback__bgstar" cx={s.x} cy={s.y} r="0.5" />
+            ))
+          }
+          <line class="fallback__line" x1={you.x} y1={you.y} x2={sections[0].x} y2={sections[0].y} vector-effect="non-scaling-stroke" />
+          <line class="fallback__line" x1={you.x} y1={you.y} x2={sections[1].x} y2={sections[1].y} vector-effect="non-scaling-stroke" />
+          <line class="fallback__line" x1={you.x} y1={you.y} x2={sections[2].x} y2={sections[2].y} vector-effect="non-scaling-stroke" />
+          <line class="fallback__line" x1={sections[0].x} y1={sections[0].y} x2={sections[2].x} y2={sections[2].y} vector-effect="non-scaling-stroke" />
+          <line class="fallback__line" x1={sections[1].x} y1={sections[1].y} x2={sections[2].x} y2={sections[2].y} vector-effect="non-scaling-stroke" />
+        </svg>
+
+        <div class="fallback__you" style={`top:${you.y}%; left:${you.x}%;`}>
+          <Image src={avatar} alt="Prashant Joshi" width={64} height={64} class="fallback__you-img" />
+          <span class="fallback__you-label">you are here</span>
+        </div>
+
+        <nav aria-label="Site sections">
+          {
+            sections.map((s) => (
+              <a
+                class="fallback__star"
+                href={s.href}
+                style={`top:${s.y}%; left:${s.x}%; --accent:${s.accent};`}
+              >
+                <span class="fallback__star-glow" />
+                <span class="fallback__star-badge">{s.icon}</span>
+                <span class="fallback__star-label">{s.label}</span>
+                <span class="fallback__star-note">{s.note}</span>
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </div>
+  </body>
+</html>
+
+<style is:global>
+  html { background: #1c1d1f; }
+</style>
+
+<style>
+  .desktop {
+    margin: 0;
+    min-height: 100vh;
+    background: #1c1d1f;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.04), transparent 45%),
+      radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.03), transparent 50%);
+    font-family: system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  .desktop__label {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: #cfcfcf;
+    z-index: 1;
+  }
+  .desktop__name { font-size: 22px; font-weight: 600; }
+  .desktop__hint {
+    margin-top: 6px;
+    font-size: 12px;
+    color: #7a7a7a;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  .desktop__fallback { display: none; }
+
+  @media (max-width: 768px) {
+    .desktop { overflow: auto; }
+    .desktop__label { display: none; }
+
+    .desktop__fallback {
+      display: flex;
+      flex-direction: column;
+      max-width: 26rem;
+      margin: 0 auto;
+      padding: 48px 20px 60px;
+    }
+
+    .fallback__intro { text-align: center; }
+    .fallback__name { font-size: 20px; font-weight: 600; color: #f0f0f0; }
+    .fallback__tagline {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: #8a8a8a;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      line-height: 1.5;
+    }
+
+    /* ---- the sky: a starfield with you at the center ----
+       height is both an explicit px value AND an aspect-ratio, so the
+       box has real size even if one of the two mechanisms misbehaves. */
+    .fallback__sky {
+      position: relative;
+      margin-top: 26px;
+      width: 100%;
+      height: 480px;
+      aspect-ratio: 26 / 30;
+      min-height: 380px;
+    }
+
+    .fallback__sky-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .fallback__bgstar { fill: #ffffff; opacity: 0.4; }
+    .fallback__line {
+      stroke: rgba(255, 255, 255, 0.22);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+      stroke-linecap: round;
+    }
+
+    .fallback__you {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transform: translate(-50%, -50%);
+    }
+    .fallback__you-img {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.06), 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+    .fallback__you-label {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+      color: #9a9a9a;
+      white-space: nowrap;
+    }
+
+    .fallback__star {
+      position: absolute;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      transform: translate(-50%, -50%);
+    }
+    .fallback__star:active .fallback__star-badge { transform: scale(0.9); }
+
+    .fallback__star-glow {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.35;
+      filter: blur(10px);
+      transform: translate(-50%, -50%);
+      animation: star-twinkle 3.2s ease-in-out infinite;
+    }
+
+    .fallback__star-badge {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #24252a;
+      border: 1.5px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 0 12px rgba(0, 0, 0, 0.4);
+      transition: transform 0.12s ease;
+    }
+    .fallback__star-label {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #f0f0f0;
+    }
+    .fallback__star-note {
+      font-size: 10px;
+      color: #8a8a8a;
+      white-space: nowrap;
+    }
+  }
+
+  @keyframes star-twinkle {
+    0%, 100% { opacity: 0.25; transform: translate(-50%, -50%) scale(0.9); }
+    50% { opacity: 0.5; transform: translate(-50%, -50%) scale(1.15); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fallback__star-glow { animation: none; }
+  }
+</style>

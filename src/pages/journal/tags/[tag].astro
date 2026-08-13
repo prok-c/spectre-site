@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import JournalLayout from '../../../layouts/JournalLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('journal');
+  const tags = new Set<string>();
+  for (const e of entries) for (const t of e.data.tags) tags.add(t);
+
+  return [...tags].map((tag) => ({
+    params: { tag },
+    props: {
+      tag,
+      items: entries
+        .filter((e) => e.data.tags.includes(tag))
+        .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf()),
+    },
+  }));
+}
+
+const { tag, items } = Astro.props;
+const fmtDay = (d: Date) =>
+  d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+---
+
+<JournalLayout title={`#${tag} — journal`}>
+  <nav class="book__nav"><a href="/journal">← the whole book</a></nav>
+  <div class="book__tag-head">everything tagged #{tag}</div>
+
+  {
+    items.map((e) => (
+      <a class="entry" href={`/journal/${e.id}`}>
+        <div class="entry__date">{fmtDay(e.data.date)}</div>
+        <h2 class="entry__title">{e.data.title}</h2>
+        {e.data.excerpt && <p class="entry__excerpt">{e.data.excerpt}</p>}
+      </a>
+    ))
+  }
+</JournalLayout>
