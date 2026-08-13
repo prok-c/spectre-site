@@ -1,0 +1,208 @@
+---
+// Small custom-styled audio player for a journal entry's voice note.
+// Only rendered when the entry's frontmatter has `audio` set. The file
+// itself lives in public/journal-audio/ and is referenced by filename.
+interface Props {
+  src: string; // e.g. "/journal-audio/my-entry.mp3"
+}
+const { src } = Astro.props;
+---
+
+<div class="voice-note" data-voice-note>
+  <button type="button" class="voice-note__play" data-voice-play aria-label="Play voice note">
+    <span class="voice-note__icon" data-voice-icon>▶</span>
+  </button>
+
+  <div class="voice-note__body">
+    <div class="voice-note__label">voice note</div>
+    <div class="voice-note__bar" data-voice-bar role="slider" aria-label="Seek" tabindex="0">
+      <div class="voice-note__fill" data-voice-fill></div>
+    </div>
+    <div class="voice-note__time">
+      <span data-voice-current>0:00</span>
+      <span class="voice-note__time-sep">/</span>
+      <span data-voice-duration>–:––</span>
+    </div>
+  </div>
+
+  <button type="button" class="voice-note__speed" data-voice-speed aria-label="Playback speed">1x</button>
+
+  <audio data-voice-audio preload="metadata" src={src}></audio>
+</div>
+
+<style>
+  .voice-note {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 4px 0 22px;
+    padding: 10px 16px 10px 10px;
+    background: var(--paper-edge);
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+  }
+
+  .voice-note__play {
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-faint);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .voice-note__play:hover { background: var(--rule); }
+  .voice-note__play:active { transform: scale(0.94); }
+  .voice-note__icon { line-height: 1; }
+
+  .voice-note__body { flex: 1; min-width: 0; }
+
+  .voice-note__label {
+    font-family: var(--hand);
+    font-size: 15px;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    transform: rotate(-1deg);
+    display: inline-block;
+  }
+
+  .voice-note__bar {
+    position: relative;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--rule);
+    cursor: pointer;
+    outline: none;
+  }
+  .voice-note__bar:focus-visible { box-shadow: 0 0 0 2px var(--margin-line); }
+  .voice-note__fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--ink-faint);
+  }
+
+  .voice-note__time {
+    margin-top: 5px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.3px;
+  }
+  .voice-note__time-sep { margin: 0 3px; opacity: 0.6; }
+
+  .voice-note__speed {
+    flex-shrink: 0;
+    min-width: 36px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--ink-faint);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+  }
+  .voice-note__speed:hover { background: var(--rule); }
+  .voice-note__speed:active { transform: scale(0.94); }
+</style>
+
+<script>
+  function formatTime(sec: number) {
+    if (!Number.isFinite(sec) || sec < 0) return '–:––';
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function initVoiceNote(root: HTMLElement) {
+    if (root.dataset.bound) return;
+    root.dataset.bound = '1';
+
+    const audio = root.querySelector('[data-voice-audio]');
+    const playBtn = root.querySelector('[data-voice-play]');
+    const icon = root.querySelector('[data-voice-icon]');
+    const bar = root.querySelector('[data-voice-bar]');
+    const fill = root.querySelector('[data-voice-fill]');
+    const currentEl = root.querySelector('[data-voice-current]');
+    const durationEl = root.querySelector('[data-voice-duration]');
+    const speedBtn = root.querySelector('[data-voice-speed]');
+    if (
+      !(audio instanceof HTMLAudioElement) ||
+      !(playBtn instanceof HTMLButtonElement) ||
+      !(bar instanceof HTMLElement) ||
+      !(fill instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    // playback speed — cycles through a normal set of speeds on click
+    const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75];
+    let speedIndex = 0;
+    audio.playbackRate = SPEEDS[speedIndex];
+    if (speedBtn instanceof HTMLButtonElement) {
+      speedBtn.addEventListener('click', () => {
+        speedIndex = (speedIndex + 1) % SPEEDS.length;
+        audio.playbackRate = SPEEDS[speedIndex];
+        speedBtn.textContent = `${SPEEDS[speedIndex]}x`;
+      });
+    }
+
+    const setFill = () => {
+      const pct = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+      fill.style.width = `${pct}%`;
+      if (currentEl) currentEl.textContent = formatTime(audio.currentTime);
+    };
+
+    audio.addEventListener('loadedmetadata', () => {
+      if (durationEl) durationEl.textContent = formatTime(audio.duration);
+    });
+    audio.addEventListener('timeupdate', setFill);
+    audio.addEventListener('play', () => {
+      if (icon) icon.textContent = '❚❚';
+    });
+    audio.addEventListener('pause', () => {
+      if (icon) icon.textContent = '▶';
+    });
+    audio.addEventListener('ended', () => {
+      if (icon) icon.textContent = '▶';
+    });
+
+    playBtn.addEventListener('click', () => {
+      if (audio.paused) audio.play();
+      else audio.pause();
+    });
+
+    const seekFromEvent = (clientX: number) => {
+      const r = bar.getBoundingClientRect();
+      const ratio = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
+      if (audio.duration) audio.currentTime = ratio * audio.duration;
+    };
+    bar.addEventListener('click', (e) => {
+      if (e instanceof MouseEvent) seekFromEvent(e.clientX);
+    });
+    bar.addEventListener('keydown', (e) => {
+      if (!audio.duration) return;
+      if (e.key === 'ArrowRight') audio.currentTime = Math.min(audio.duration, audio.currentTime + 5);
+      if (e.key === 'ArrowLeft') audio.currentTime = Math.max(0, audio.currentTime - 5);
+    });
+  }
+
+  function initAllVoiceNotes() {
+    document.querySelectorAll('[data-voice-note]').forEach((el) => {
+      if (el instanceof HTMLElement) initVoiceNote(el);
+    });
+  }
+
+  initAllVoiceNotes();
+  document.addEventListener('astro:page-load', initAllVoiceNotes);
+</script>
