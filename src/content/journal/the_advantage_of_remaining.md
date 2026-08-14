@@ -1,6 +1,6 @@
 ---
 title: The Advantage of Remaining
-date: 2026-08-13
+date: 2026-08-05
 tags: [AI, technology, strategy]
 excerpt: Every advantage eventually becomes ordinary. The question is not how to become irreplaceable, but how to remain ahead of substitution.
 ---

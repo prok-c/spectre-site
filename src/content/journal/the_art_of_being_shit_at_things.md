@@ -1,6 +1,6 @@
 ---
-title: Being Bad at Things
-date: 2026-08-13
+title: The Art of Being Shit at Things
+date: 2026-08-10
 tags: [sports, friendship, introspection]
 excerpt: Sometimes figuring yourself out is less about finding answers and more about paying attention to what you keep doing.
 ---
