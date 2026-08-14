@@ -11,10 +11,11 @@ const { src } = Astro.props;
 <div class="voice-note" data-voice-note>
   <button type="button" class="voice-note__play" data-voice-play aria-label="Play voice note">
     <span class="voice-note__icon" data-voice-icon>▶</span>
+    <span class="voice-note__spinner" data-voice-spinner aria-hidden="true"></span>
   </button>
 
   <div class="voice-note__body">
-    <div class="voice-note__label">voice note</div>
+    <div class="voice-note__label">you can listen to me read this journal here!</div>
     <div class="voice-note__bar" data-voice-bar role="slider" aria-label="Seek" tabindex="0">
       <div class="voice-note__fill" data-voice-fill></div>
     </div>
@@ -61,15 +62,35 @@ const { src } = Astro.props;
   .voice-note__play:active { transform: scale(0.94); }
   .voice-note__icon { line-height: 1; }
 
+  .voice-note__spinner {
+    display: none;
+    width: 13px;
+    height: 13px;
+    border: 2px solid var(--rule);
+    border-top-color: var(--ink-soft);
+    border-radius: 50%;
+    animation: voice-note-spin 0.8s linear infinite;
+  }
+  .voice-note.is-loading .voice-note__icon { display: none; }
+  .voice-note.is-loading .voice-note__spinner { display: block; }
+
+  @keyframes voice-note-spin {
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .voice-note__spinner { animation: none; }
+  }
+
   .voice-note__body { flex: 1; min-width: 0; }
 
   .voice-note__label {
     font-family: var(--hand);
     font-size: 15px;
+    line-height: 1.25;
     color: var(--ink-soft);
-    margin-bottom: 4px;
+    margin-bottom: 6px;
     transform: rotate(-1deg);
-    display: inline-block;
+    transform-origin: left center;
   }
 
   .voice-note__bar {
@@ -172,14 +193,33 @@ const { src } = Astro.props;
     });
     audio.addEventListener('pause', () => {
       if (icon) icon.textContent = '▶';
+      root.classList.remove('is-loading');
     });
     audio.addEventListener('ended', () => {
       if (icon) icon.textContent = '▶';
     });
 
+    // loading feedback — the audio only fetches once play is requested
+    // (preload="metadata"), so on a slow connection there'd otherwise be
+    // no indication anything is happening between the click and sound
+    // actually starting. 'waiting' fires whenever playback stalls for
+    // data; 'playing'/'canplay' clear it once enough has buffered.
+    audio.addEventListener('waiting', () => root.classList.add('is-loading'));
+    audio.addEventListener('playing', () => root.classList.remove('is-loading'));
+    audio.addEventListener('canplay', () => root.classList.remove('is-loading'));
+    audio.addEventListener('error', () => root.classList.remove('is-loading'));
+
     playBtn.addEventListener('click', () => {
-      if (audio.paused) audio.play();
-      else audio.pause();
+      if (audio.paused) {
+        // readyState < 3 (HAVE_FUTURE_DATA) means playback will need to
+        // buffer before it can actually start — show the spinner right
+        // away instead of waiting for the browser's own 'waiting' event,
+        // which can lag a beat behind the click.
+        if (audio.readyState < 3) root.classList.add('is-loading');
+        audio.play();
+      } else {
+        audio.pause();
+      }
     });
 
     const seekFromEvent = (clientX: number) => {
