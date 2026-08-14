@@ -28,7 +28,7 @@ const { src } = Astro.props;
 
   <button type="button" class="voice-note__speed" data-voice-speed aria-label="Playback speed">1x</button>
 
-  <audio data-voice-audio preload="metadata" src={src}></audio>
+  <audio data-voice-audio preload="auto" src={src}></audio>
 </div>
 
 <style>
@@ -166,6 +166,15 @@ const { src } = Astro.props;
       return;
     }
 
+    // Astro's view-transition page swap sometimes inserts this <audio>
+    // element without the browser re-running its resource-selection
+    // algorithm (a known quirk with client-side-morphed <audio>/<video>
+    // nodes) — first play() then throws NotSupportedError even though
+    // src is correct, and a manual refresh "fixes" it. Forcing a load()
+    // right after mount makes the browser resolve the source properly
+    // every time, first visit included.
+    audio.load();
+
     // playback speed — cycles through a normal set of speeds on click
     const SPEEDS = [1, 1.25, 1.5, 1.75, 2, 0.75];
     let speedIndex = 0;
@@ -209,17 +218,31 @@ const { src } = Astro.props;
     audio.addEventListener('canplay', () => root.classList.remove('is-loading'));
     audio.addEventListener('error', () => root.classList.remove('is-loading'));
 
+    let retried = false;
+    const tryPlay = () => {
+      // readyState < 3 (HAVE_FUTURE_DATA) means playback will need to
+      // buffer before it can actually start — show the spinner right
+      // away instead of waiting for the browser's own 'waiting' event,
+      // which can lag a beat behind the click.
+      if (audio.readyState < 3) root.classList.add('is-loading');
+      audio.play().catch((err) => {
+        // Self-heal from the view-transition NotSupportedError above:
+        // reload the source once and retry, instead of surfacing an
+        // unhandled rejection to a confused first-time visitor.
+        if (!retried) {
+          retried = true;
+          audio.load();
+          audio.addEventListener('canplay', tryPlay, { once: true });
+          return;
+        }
+        root.classList.remove('is-loading');
+        console.warn('[voice-note] playback failed', err);
+      });
+    };
+
     playBtn.addEventListener('click', () => {
-      if (audio.paused) {
-        // readyState < 3 (HAVE_FUTURE_DATA) means playback will need to
-        // buffer before it can actually start — show the spinner right
-        // away instead of waiting for the browser's own 'waiting' event,
-        // which can lag a beat behind the click.
-        if (audio.readyState < 3) root.classList.add('is-loading');
-        audio.play();
-      } else {
-        audio.pause();
-      }
+      if (audio.paused) tryPlay();
+      else audio.pause();
     });
 
     const seekFromEvent = (clientX: number) => {

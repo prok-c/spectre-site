@@ -11,7 +11,7 @@ const cover = entries[0];
 <div class="mini-field" id="mini-field" role="button" tabindex="0" aria-label="Open field — drag to move, click green dot to maximize">
   <div class="mini-field__titlebar" data-drag-handle>
     <button type="button" class="mini-field__dot mini-field__dot--close" aria-label="Close" data-mini-close></button>
-    <span class="mini-field__dot"></span>
+    <span class="mini-field__dot mini-field__dot--minimize"></span>
     <button type="button" class="mini-field__dot mini-field__dot--maximize" aria-label="Open field" data-mini-maximize data-href="/wildlife"></button>
     <span class="mini-field__title">field.log</span>
   </div>
@@ -101,9 +101,11 @@ const cover = entries[0];
   }
   .mini-field__titlebar:active { cursor: grabbing; }
   .mini-field__dot { width: 9px; height: 9px; border-radius: 50%; background: #4a4438; border: 0; padding: 0; }
-  .mini-field__dot--close, .mini-field__dot--maximize { cursor: pointer; transition: background-color 0.15s ease; }
-  .mini-field__dot--close:hover { background: #ff5f57; }
-  .mini-field__dot--maximize:hover { background: #28c840; }
+  .mini-field__dot--close { background: #ff5f57; }
+  .mini-field__dot--minimize { background: #febc2e; }
+  .mini-field__dot--maximize { background: #28c840; }
+  .mini-field__dot--close, .mini-field__dot--maximize { cursor: pointer; transition: filter 0.15s ease, transform 0.1s ease; }
+  .mini-field__dot--close:hover, .mini-field__dot--maximize:hover { filter: brightness(1.15); transform: scale(1.08); }
   .mini-field__title { margin-left: 6px; font-size: 10px; color: #8a8070; }
 
   .mini-field__body {

@@ -51,18 +51,20 @@ html { background: #14110d; }
   margin: 0;
   display: inline-block;
 }
+.wild__dot--close { background: #ff5f57; }
+.wild__dot--minimize { background: #febc2e; }
+.wild__dot--zoom { background: #28c840; }
 .wild__dot--close,
 .wild__dot--minimize {
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: filter 0.15s ease, transform 0.1s ease;
 }
 .wild__dot--close:hover,
-.wild__dot--close:focus-visible {
-  background: #ff5f57;
-}
+.wild__dot--close:focus-visible,
 .wild__dot--minimize:hover,
 .wild__dot--minimize:focus-visible {
-  background: #febc2e;
+  filter: brightness(1.15);
+  transform: scale(1.08);
 }
 .wild__titlebar-label {
   margin-left: 8px;

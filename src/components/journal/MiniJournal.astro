@@ -12,7 +12,7 @@ const fmtDay = (d: Date) =>
 <div class="mini-book" id="mini-journal" role="button" tabindex="0" aria-label="Open journal — drag to move, click green dot to maximize">
   <div class="mini-book__titlebar" data-drag-handle>
     <button type="button" class="mini-book__dot mini-book__dot--close" aria-label="Close" data-mini-close></button>
-    <span class="mini-book__dot"></span>
+    <span class="mini-book__dot mini-book__dot--minimize"></span>
     <button type="button" class="mini-book__dot mini-book__dot--maximize" aria-label="Open journal" data-mini-maximize data-href="/journal"></button>
     <span class="mini-book__title">commonplace.book</span>
   </div>
@@ -96,9 +96,11 @@ const fmtDay = (d: Date) =>
   }
   .mini-book__titlebar:active { cursor: grabbing; }
   .mini-book__dot { width: 9px; height: 9px; border-radius: 50%; background: #b8ac95; border: 0; padding: 0; }
-  .mini-book__dot--close, .mini-book__dot--maximize { cursor: pointer; transition: background-color 0.15s ease; }
-  .mini-book__dot--close:hover { background: #ff5f57; }
-  .mini-book__dot--maximize:hover { background: #28c840; }
+  .mini-book__dot--close { background: #ff5f57; }
+  .mini-book__dot--minimize { background: #febc2e; }
+  .mini-book__dot--maximize { background: #28c840; }
+  .mini-book__dot--close, .mini-book__dot--maximize { cursor: pointer; transition: filter 0.15s ease, transform 0.1s ease; }
+  .mini-book__dot--close:hover, .mini-book__dot--maximize:hover { filter: brightness(1.15); transform: scale(1.08); }
   .mini-book__title {
     margin-left: 6px;
     font-family: 'JetBrains Mono', ui-monospace, monospace;

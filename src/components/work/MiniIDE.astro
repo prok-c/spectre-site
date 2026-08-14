@@ -14,7 +14,7 @@ const openTabs = [
 <div class="mini-ide" id="mini-ide" role="button" tabindex="0" aria-label="Open work — drag to move, click green dot to maximize">
   <div class="mini-ide__titlebar" data-drag-handle>
     <button type="button" class="mini-ide__dot mini-ide__dot--close" aria-label="Close" data-mini-close></button>
-    <span class="mini-ide__dot"></span>
+    <span class="mini-ide__dot mini-ide__dot--minimize"></span>
     <button type="button" class="mini-ide__dot mini-ide__dot--maximize" aria-label="Open work" data-mini-maximize data-href="/work"></button>
     <span class="mini-ide__title">prashant-portfolio</span>
   </div>
@@ -116,9 +116,11 @@ const openTabs = [
   }
   .mini-ide__titlebar:active { cursor: grabbing; }
   .mini-ide__dot { width: 9px; height: 9px; border-radius: 50%; background: #5c5f61; border: 0; padding: 0; }
-  .mini-ide__dot--close, .mini-ide__dot--maximize { cursor: pointer; transition: background-color 0.15s ease; }
-  .mini-ide__dot--close:hover { background: #ff5f57; }
-  .mini-ide__dot--maximize:hover { background: #28c840; }
+  .mini-ide__dot--close { background: #ff5f57; }
+  .mini-ide__dot--minimize { background: #febc2e; }
+  .mini-ide__dot--maximize { background: #28c840; }
+  .mini-ide__dot--close, .mini-ide__dot--maximize { cursor: pointer; transition: filter 0.15s ease, transform 0.1s ease; }
+  .mini-ide__dot--close:hover, .mini-ide__dot--maximize:hover { filter: brightness(1.15); transform: scale(1.08); }
   .mini-ide__title { margin-left: 6px; font-size: 10px; color: #a9b7c6; }
 
   .mini-ide__tabs { display: flex; background: #3c3f41; padding: 0 6px; }

@@ -76,18 +76,20 @@ html { background: #efe7d6; }
   margin: 0;
   display: inline-block;
 }
+.book__dot--close { background: #ff5f57; }
+.book__dot--minimize { background: #febc2e; }
+.book__dot--zoom { background: #28c840; }
 .book__dot--close,
 .book__dot--minimize {
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: filter 0.15s ease, transform 0.1s ease;
 }
 .book__dot--close:hover,
-.book__dot--close:focus-visible {
-  background: #ff5f57;
-}
+.book__dot--close:focus-visible,
 .book__dot--minimize:hover,
 .book__dot--minimize:focus-visible {
-  background: #febc2e;
+  filter: brightness(1.15);
+  transform: scale(1.08);
 }
 .book__titlebar-label {
   margin-left: 8px;

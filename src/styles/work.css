@@ -62,18 +62,22 @@ body { margin: 0; }
   padding: 0;
   margin: 0;
 }
+/* real macOS-style traffic lights — colored at rest, not just on hover,
+   so close/minimize read as intuitive without needing to mouse over */
+.ide__dot--close { background: #ff5f57; }
+.ide__dot--minimize { background: #febc2e; }
+.ide__dot--zoom { background: #28c840; }
 .ide__dot--close,
 .ide__dot--minimize {
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: filter 0.15s ease, transform 0.1s ease;
 }
 .ide__dot--close:hover,
-.ide__dot--close:focus-visible {
-  background: #ff5f57;
-}
+.ide__dot--close:focus-visible,
 .ide__dot--minimize:hover,
 .ide__dot--minimize:focus-visible {
-  background: #febc2e;
+  filter: brightness(1.15);
+  transform: scale(1.08);
 }
 
 /* ---- minimize-to-index animation ---- */
