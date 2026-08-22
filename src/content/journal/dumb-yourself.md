@@ -69,7 +69,7 @@ Intelligence can tell me what makes sense; emotion can tell me what matters. Int
 
 Sometimes I want intelligence. Sometimes I want curiosity. Sometimes I want instinct. Sometimes I want to stop understanding what is happening and just experience it.
 
-There are moments where analysing something makes it more interesting to me, and there are moments where analysing it seems to remove something from it. I don't want to analyse the date while I am on the date. I don't want to immediately figure out why I like someone. I don't want to turn every embarrassing experience into a psychological case study. I don't want every trip to become a logistics problem or every emotion to become a puzzle.
+There are moments where analysing something makes it more interesting to me, and there are moments where analysing it seems to remove something from it. I don't want to analyse the walk while I take it. I don't want to immediately figure out why I like someone. I don't want to turn every embarrassing experience into a psychological case study. I don't want every trip to become a logistics problem or every emotion to become a puzzle.
 
 Sometimes I want to take the trip. Sometimes I want to laugh at something stupid. Sometimes I want to be bad at something and not care. Sometimes I want to do something pointless because it is fun.
 
