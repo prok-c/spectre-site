@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import JournalLayout from '../../layouts/JournalLayout.astro';
 import CopyLinkButton from '../../components/CopyLinkButton.astro';
 import VoiceNote from '../../components/journal/VoiceNote.astro';
+import EntryMeta from '../../components/journal/EntryMeta.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection('journal');
@@ -24,7 +25,9 @@ const stamp = d.date
   </nav>
 
   <article class="book__post">
-    <div class="post__date">{stamp}</div>
+    <div class="post__date">
+      <EntryMeta prefix={stamp} body={entry.body} audio={d.audio} />
+    </div>
     <h1 class="post__title">{d.title}</h1>
     {d.excerpt && <div class="post__tagline">{d.excerpt}</div>}
 

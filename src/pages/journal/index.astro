@@ -1,6 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import JournalLayout from '../../layouts/JournalLayout.astro';
+import EntryMeta from '../../components/journal/EntryMeta.astro';
 
 const entries = (await getCollection('journal')).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf()
@@ -33,7 +34,9 @@ const fmtDay = (d: Date) =>
         <div class="book__month">{g.label}</div>
         {g.items.map((e) => (
           <a class="entry" href={`/journal/${e.id}`}>
-            <div class="entry__date">{fmtDay(e.data.date)}</div>
+            <div class="entry__date">
+              <EntryMeta prefix={fmtDay(e.data.date)} body={e.body} audio={e.data.audio} />
+            </div>
             <h2 class="entry__title">{e.data.title}</h2>
             {e.data.excerpt && <p class="entry__excerpt">{e.data.excerpt}</p>}
           </a>

@@ -3,23 +3,46 @@
    Scoped under .book so nothing leaks to work/wildlife.
    ============================================================ */
 
-html { background: #efe7d6; }
+/* ---- light / dark ------------------------------------------------
+   Two states of the same notebook: daylight parchment, and the same
+   page under a desk lamp. Every colour below is a light-dark() pair,
+   so there is exactly one place to change a colour.
+
+   Which side wins is decided by `color-scheme`:
+     - no data-book-theme attribute  -> follows the OS setting
+     - data-book-theme="light"/"dark" -> the reader's explicit choice
+   The attribute is set pre-paint by the inline script in
+   JournalLayout, so there is no flash of the wrong page.
+   ------------------------------------------------------------------ */
+html {
+  color-scheme: light dark;
+  background: light-dark(#efe7d6, #14100c);
+}
+html[data-book-theme='light'] { color-scheme: light; }
+html[data-book-theme='dark']  { color-scheme: dark; }
 
 .book {
-  --paper: #f6f1e4;
-  --paper-edge: #ece4d1;
-  --rule: #d9c9b0;         /* horizontal feint */
-  --margin-line: #d98a80;  /* red margin rule */
-  --ink: #2e2820;
-  --ink-soft: #4a4238;
-  --ink-faint: #8a7c68;
-  --stamp: #a8977c;
+  --paper: light-dark(#f6f1e4, #221c16);
+  --paper-edge: light-dark(#ece4d1, #1b1611);
+  --rule: light-dark(#d9c9b0, #372d23);        /* horizontal feint */
+  --margin-line: light-dark(#d98a80, #8c4f45); /* red margin rule */
+  --ink: light-dark(#2e2820, #ece2d2);
+  --ink-soft: light-dark(#4a4238, #cec2b0);
+  --ink-faint: light-dark(#8a7c68, #948877);
+  --stamp: light-dark(#a8977c, #7e7161);
+  --link: light-dark(#a35a3a, #d9a077);
+  --code-bg: light-dark(rgba(60, 45, 20, 0.07), rgba(255, 226, 180, 0.08));
+  --sheet-shadow: light-dark(0 0 40px rgba(60, 45, 20, 0.18), 0 0 60px rgba(0, 0, 0, 0.55));
+  /* warm pool of lamplight over the top of the desk — dark only */
+  --lamp: light-dark(transparent, rgba(255, 190, 110, 0.07));
 
   --voice: 'Newsreader', Georgia, serif;
   --hand: 'Caveat', 'Bradley Hand', cursive;
   --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
-  background: #efe7d6;
+  background: light-dark(#efe7d6, #14100c);
+  background-image: radial-gradient(1100px 520px at 50% -8%, var(--lamp), transparent 70%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--voice);
   min-height: 100vh;
@@ -31,15 +54,18 @@ html { background: #efe7d6; }
   max-width: 760px;
   margin: 0 auto;
   min-height: 100vh;
-  background: var(--paper);
+  /* paper is a solid colour and the feint is a transparent overlay, so
+     the paper itself can cross-fade when the lamp is switched (a
+     gradient's own colour stops cannot be transitioned). */
+  background-color: var(--paper);
   background-image:
     repeating-linear-gradient(
-      var(--paper) 0px,
-      var(--paper) 31px,
+      transparent 0px,
+      transparent 31px,
       var(--rule) 31px,
       var(--rule) 32px
     );
-  box-shadow: 0 0 40px rgba(60, 45, 20, 0.18);
+  box-shadow: var(--sheet-shadow);
   position: relative;
   padding: 0 0 100px;
 }
@@ -70,7 +96,7 @@ html { background: #efe7d6; }
   width: 11px;
   height: 11px;
   border-radius: 50%;
-  background: #cbb89a;
+  background: light-dark(#cbb89a, #4a3f33);
   border: 0;
   padding: 0;
   margin: 0;
@@ -96,6 +122,102 @@ html { background: #efe7d6; }
   font-family: var(--mono);
   font-size: 11px;
   color: var(--ink-faint);
+}
+
+/* ---- the lamp: light / dark switch, far right of the titlebar ----
+   A labelled pill rather than a bare icon, so it actually reads as a
+   control. The bulb is dark and cold on the daylight page; switch to
+   the dark page and it lights up — amber glass, hot filament, rays. */
+.book__lamp {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 11px 3px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink-faint);
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+.book__lamp:hover,
+.book__lamp:focus-visible {
+  color: var(--ink);
+  border-color: var(--ink-faint);
+}
+.book__lamp-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.6px;
+  text-transform: lowercase;
+}
+.book__lamp svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+/* off: cold glass, dim filament, no rays */
+.book__lamp .lamp-glass { fill: transparent; }
+.book__lamp .lamp-filament { opacity: 0.55; }
+.book__lamp .lamp-rays { opacity: 0; transform: scale(0.65); transform-origin: 12px 11px; }
+@media (prefers-reduced-motion: no-preference) {
+  .book__lamp .lamp-glass,
+  .book__lamp .lamp-filament,
+  .book__lamp .lamp-rays,
+  .book__lamp svg {
+    transition:
+      opacity 0.3s ease,
+      transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1),
+      fill 0.35s ease,
+      stroke 0.35s ease,
+      filter 0.35s ease;
+  }
+}
+
+/* on: the bulb is the only warm thing on the page */
+.book__lamp.is-lit {
+  color: #e8b877;
+  border-color: rgba(255, 190, 110, 0.45);
+  background: rgba(255, 178, 84, 0.09);
+}
+.book__lamp.is-lit:hover,
+.book__lamp.is-lit:focus-visible {
+  color: #ffcf94;
+  border-color: rgba(255, 190, 110, 0.75);
+}
+.book__lamp.is-lit svg {
+  stroke: #ffc46d;
+  filter: drop-shadow(0 0 5px rgba(255, 176, 82, 0.75));
+}
+.book__lamp.is-lit .lamp-glass { fill: rgba(255, 190, 110, 0.28); }
+.book__lamp.is-lit .lamp-filament { opacity: 1; }
+.book__lamp.is-lit .lamp-rays { opacity: 1; transform: scale(1); }
+
+/* ---- the switch itself: cross-fade everything for one beat ----
+   Only while `.book-theming` is on <html> (added by the toggle, removed
+   ~600ms later), so it never interferes with hover or page transitions. */
+@media (prefers-reduced-motion: no-preference) {
+  html.book-theming .book,
+  html.book-theming .book * {
+    transition:
+      background-color 0.45s ease,
+      border-color 0.45s ease,
+      box-shadow 0.45s ease,
+      color 0.45s ease,
+      fill 0.45s ease,
+      stroke 0.45s ease !important;
+  }
+  html.book-theming .book__lamp svg {
+    transition:
+      opacity 0.35s ease,
+      transform 0.45s cubic-bezier(0.4, 0.1, 0.2, 1) !important;
+  }
 }
 
 /* ---- minimize-to-index animation ---- */
@@ -167,6 +289,20 @@ html { background: #efe7d6; }
   text-transform: uppercase;
   margin-bottom: 8px;
 }
+/* "22 AUG · 10 MIN READ · 12 MIN LISTEN" — inherits the stamp styling of
+   whichever line it sits on (.entry__date or .post__date). */
+.meta__sep {
+  margin: 0 7px;
+  opacity: 0.5;
+}
+/* each segment stays whole; the line wraps between segments on narrow
+   screens rather than splitting "10 AUGUST 2026" across two lines */
+.meta__when,
+.meta__read,
+.meta__listen {
+  white-space: nowrap;
+}
+
 .entry__excerpt {
   font-family: var(--voice);
   font-size: 15px;
@@ -207,7 +343,12 @@ html { background: #efe7d6; }
   padding: 6px 14px 6px 12px;
   border-radius: 3px 0 0 3px;
   text-decoration: none;
-  box-shadow: -1px 1px 3px rgba(60, 45, 20, 0.15);
+  /* --tab-* pairs are set per-tag in JournalLayout; in the dark book the
+     pastel and the ink swap places so a tab reads as a dyed paper tab
+     rather than a glowing sticker. */
+  background: light-dark(var(--tab-bg), var(--tab-bg-dark));
+  color: light-dark(var(--tab-fg), var(--tab-fg-dark));
+  box-shadow: light-dark(-1px 1px 3px rgba(60, 45, 20, 0.15), -1px 1px 4px rgba(0, 0, 0, 0.45));
   transition: transform 0.14s ease;
 }
 .tab:hover { transform: translateX(-4px); }
@@ -255,11 +396,11 @@ html { background: #efe7d6; }
   margin: 1.6em 0 0.5em;
   font-weight: 500;
 }
-.post__body a { color: #a35a3a; }
+.post__body a { color: var(--link); }
 .post__body code {
   font-family: var(--mono);
   font-size: 14px;
-  background: rgba(60, 45, 20, 0.07);
+  background: var(--code-bg);
   padding: 1px 5px;
   border-radius: 3px;
 }

@@ -48,6 +48,99 @@ const tagColor = (t: string) => palette[hash(t.toLowerCase()) % palette.length];
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
+
+    {/*
+      Light/dark for the journal. Inline and un-bundled so it runs before
+      the first paint — otherwise a dark-mode reader gets a white flash of
+      parchment on every load. Everything else is CSS: the script only
+      decides the value of data-book-theme on <html>.
+    */}
+    <script is:inline>
+      (function () {
+        var KEY = 'book-theme';
+        var root = document.documentElement;
+
+        function stored() {
+          try {
+            var v = localStorage.getItem(KEY);
+            return v === 'light' || v === 'dark' ? v : null;
+          } catch (e) {
+            return null;
+          }
+        }
+        function systemMode() {
+          return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+            ? 'dark'
+            : 'light';
+        }
+        function apply(mode) {
+          root.setAttribute('data-book-theme', mode);
+        }
+        function current() {
+          return root.getAttribute('data-book-theme') === 'dark' ? 'dark' : 'light';
+        }
+        function syncButtons() {
+          var dark = current() === 'dark';
+          var btns = document.querySelectorAll('[data-theme-toggle]');
+          for (var i = 0; i < btns.length; i++) {
+            btns[i].setAttribute('aria-pressed', dark ? 'true' : 'false');
+            btns[i].setAttribute('title', dark ? 'Turn the lamp off' : 'Turn the lamp on');
+            // .is-lit drives the whole warm state of the bulb in CSS
+            btns[i].classList.toggle('is-lit', dark);
+          }
+        }
+
+        // before paint, and again after every view transition — Astro
+        // copies <html> attributes from the incoming document on swap,
+        // which would otherwise drop the choice for one frame.
+        apply(stored() || systemMode());
+        document.addEventListener('astro:after-swap', function () {
+          apply(stored() || systemMode());
+          syncButtons();
+        });
+        document.addEventListener('astro:page-load', syncButtons);
+
+        // delegated so it survives page swaps without rebinding
+        document.addEventListener('click', function (e) {
+          var t = e.target;
+          var btn = t && t.closest ? t.closest('[data-theme-toggle]') : null;
+          if (!btn) return;
+          var next = current() === 'dark' ? 'light' : 'dark';
+          try {
+            localStorage.setItem(KEY, next);
+          } catch (err) {}
+          root.classList.add('book-theming');
+          apply(next);
+          syncButtons();
+          window.setTimeout(function () {
+            root.classList.remove('book-theming');
+          }, 650);
+        });
+
+        // follow the OS while the reader hasn't picked a side themselves
+        if (window.matchMedia) {
+          var mq = window.matchMedia('(prefers-color-scheme: dark)');
+          var onChange = function () {
+            if (stored()) return;
+            root.classList.add('book-theming');
+            apply(systemMode());
+            syncButtons();
+            window.setTimeout(function () {
+              root.classList.remove('book-theming');
+            }, 650);
+          };
+          if (mq.addEventListener) mq.addEventListener('change', onChange);
+          else if (mq.addListener) mq.addListener(onChange);
+        }
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', syncButtons);
+        } else {
+          syncButtons();
+        }
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Caveat:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
@@ -67,6 +160,32 @@ const tagColor = (t: string) => palette[hash(t.toLowerCase()) % palette.length];
         ></button>
         <span class="book__dot book__dot--zoom"></span>
         <span class="book__titlebar-label">commonplace.book</span>
+
+        <button
+          type="button"
+          class="book__lamp"
+          data-theme-toggle
+          aria-pressed="false"
+          aria-label="Desk lamp — switch between light and dark paper"
+          title="Desk lamp"
+        >
+          <svg class="lamp-bulb" viewBox="0 0 24 24" aria-hidden="true">
+            {/* rays — only lit when the lamp is on */}
+            <g class="lamp-rays">
+              <path d="M12 1.1v1.6M4.4 4.2l1.1 1.1M19.6 4.2l-1.1 1.1M1.6 11.4h1.6M20.8 11.4h1.6" />
+            </g>
+            {/* glass */}
+            <path
+              class="lamp-glass"
+              d="M12 3.4a5.6 5.6 0 0 0-3.4 10.1c.7.6 1.2 1.4 1.3 2.3h4.2c.1-.9.6-1.7 1.3-2.3A5.6 5.6 0 0 0 12 3.4Z"
+            />
+            {/* filament */}
+            <path class="lamp-filament" d="M10.2 11.6 12 9.9l1.8 1.7" />
+            {/* screw base */}
+            <path d="M9.9 18.1h4.2M10.6 20.4h2.8" />
+          </svg>
+          <span class="book__lamp-label">lamp</span>
+        </button>
       </div>
 
       {
@@ -77,7 +196,7 @@ const tagColor = (t: string) => palette[hash(t.toLowerCase()) % palette.length];
               return (
                 <a
                   class="tab"
-                  style={`background: ${c.bg}; color: ${c.fg};`}
+                  style={`--tab-bg: ${c.bg}; --tab-fg: ${c.fg}; --tab-bg-dark: ${c.fg}; --tab-fg-dark: ${c.bg};`}
                   href={`/journal/tags/${t}`}
                 >
                   {t}
