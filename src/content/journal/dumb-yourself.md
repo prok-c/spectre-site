@@ -1,8 +1,9 @@
 ---
 title: Dumb Yourself
 date: 2026-08-22
-tags: [introspection, philosophy, intelligence]
+tags: [introspection, intelligence]
 excerpt: Getting out of my head and getting into the world
+audio: dumb-yourself.mp3
 ---
 
 I've been thinking about how much time we spend **watching** ourselves live. We become very good at being in our own heads. Not necessarily in a bad way, because we quite like thinking, and we quite like understanding things, and a large part of how we experience the world comes from trying to make sense of it. But somewhere along the way, I think I started doing too much of it.
