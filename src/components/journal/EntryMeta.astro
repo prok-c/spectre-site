@@ -1,0 +1,36 @@
+---
+// The small mono line under a date: "22 AUG · 10 MIN READ · 12 MIN LISTEN".
+// Both figures are computed at build time (see lib/journalMeta) so the
+// index and tag pages can show them without an <audio> element present.
+// The listen half only appears when the entry actually has a voice note.
+import { journalMeta } from '../../lib/journalMeta';
+
+interface Props {
+  body?: string;
+  audio?: string;
+  /** usually the formatted date, so the whole line reads as one stamp */
+  prefix?: string;
+}
+const { body, audio, prefix } = Astro.props;
+const meta = journalMeta(body, audio);
+---
+
+<span class="meta">
+  {
+    prefix && (
+      <>
+        <span class="meta__when">{prefix}</span>
+        <span class="meta__sep">·</span>
+      </>
+    )
+  }
+  <span class="meta__read">{meta.read}</span>
+  {
+    meta.listen && (
+      <>
+        <span class="meta__sep">·</span>
+        <span class="meta__listen">{meta.listen}</span>
+      </>
+    )
+  }
+</span>
