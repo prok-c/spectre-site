@@ -1,7 +1,9 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import WorkLayout from '../../layouts/WorkLayout.astro';
 import JavaClass from '../../components/work/JavaClass.astro';
+import AppScreens from '../../components/work/AppScreens.astro';
 
 export async function getStaticPaths() {
   const projects = await getCollection('work');
@@ -14,6 +16,8 @@ const d = project.data;
 ---
 
 <WorkLayout activeFile={`${d.title}.java`} title={`${d.title} — work`}>
+  {d.banner && <Image src={d.banner.src} alt={d.banner.alt} class="ide__banner" loading="eager" />}
+
   <JavaClass
     name={d.title}
     summary={d.summary}
@@ -22,6 +26,8 @@ const d = project.data;
     year={d.year}
     link={d.link}
   />
+
+  {d.screens.length > 0 && <AppScreens name={d.title} screens={d.screens} />}
 
   <div class="ide__prose" style="margin-top: 2.5rem;">
     <Content />
