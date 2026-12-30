@@ -5,7 +5,7 @@ import { glob } from 'astro/loaders';
 // body (markdown) becomes the Javadoc-style description + case study.
 const work = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/work' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),                    // class name, e.g. "PaymentGateway"
     summary: z.string(),                  // one-line Javadoc summary
     stack: z.array(z.string()),           // ["Java 21", "Kafka", "Postgres"]
@@ -13,6 +13,9 @@ const work = defineCollection({
     year: z.number(),
     link: z.string().url().optional(),    // live/repo link
     order: z.number().default(0),         // sidebar tree ordering
+    // optional pictures, for projects with something to show
+    banner: z.object({ src: image(), alt: z.string() }).optional(),
+    screens: z.array(z.object({ src: image(), label: z.string() })).default([]),
   }),
 });
 

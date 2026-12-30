@@ -356,6 +356,16 @@ body { margin: 0; }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
+/* ---- optional project banner, above the class ---- */
+.ide__banner {
+  display: block;
+  width: 100%;
+  max-width: 656px;
+  height: auto;
+  margin-bottom: 24px;
+  border-radius: 6px;
+}
+
 /* ---- markdown prose inside case studies (about.md, project bodies) ---- */
 .ide__prose { max-width: 68ch; }
 .ide__prose h2 { color: var(--syn-class); font-size: 15px; margin: 1.6em 0 0.6em; font-weight: 500; }
